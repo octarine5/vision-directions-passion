@@ -2,9 +2,29 @@
   "metadata": {
     "category": "notifications",
     "display_name": "Trigger Notifications",
-    "last_updated": "2026-11-27"
+    "last_updated": "2026-11-30"
   },
   "entries": [
+    {
+      "timestamp": "2026-11-30T10:00:00Z",
+      "type": "knowledge-base",
+      "title": "Monday update: vLLM KV cache deadlock drill + knowledge base refresh (tech-talks, ml-systems, business-problems, org-decisions)",
+      "summary": "Task 1 (Drill): Added Hard ML Serving hotfix drill — vLLM 0.7.3 speculative decoding rejected draft KV blocks not freed in same scheduler cycle; continuous batching scheduler enters soft deadlock at 2,340 concurrent users (Black Friday); 847 requests timeout over 11 minutes; $29K revenue impact from DoorDash Ads generation failures. Fix: upgrade to vLLM 0.7.4 which moves draft KV deallocation to end of current scheduler cycle; add KV cache headroom circuit breaker (HTTP 429 at 90% usage); add speculative decoding auto-disable when acceptance rate < 20% under burst traffic. Task 2 (Knowledge Base): (1) tech-talks: added Meta LLM serving at scale (InfoQ/QCon), QCon AI NY 2026 program preview (Netflix/LinkedIn/DoorDash/Pinterest on agentic LLM serving), and LeadDev 2026 Engineering Leadership Report (staff+ role evolution in AI era); (2) ml-systems: added Generative Recommendation (GenRec/xGR) model serving architecture — beam search with shared KV cache, prefill-only scoring vs autoregressive generation, O(beam_width) memory pressure, contrast with chat serving; (3) business-problems: added Traversal AI $120M Series B ($1B valuation, AI-powered SRE platform) and Torus $500M growth capital (modular power + liquid cooling for AI inference data centers); (4) org-decisions: added AI inference cost governance — FinOps model tiering, per-team token budgets, build vs buy breakeven at 10M tokens/day, monthly AI cost review process.",
+      "tasks": [
+        "drill",
+        "knowledge-base"
+      ],
+      "items_added": [
+        "vLLM 0.7.3 Speculative Decoding KV Cache Deadlock — Rejected Draft Blocks Not Freed in Same Scheduler Cycle, 847 Requests Timeout, $29K Revenue Impact (production-drills, Hotfix Drills — ML Serving)",
+        "Scaling Large Language Model Serving Infrastructure at Meta (tech-talks, InfoQ/QCon)",
+        "QCon AI New York 2026 Program Preview: Running LLM Agents and Inference in Production at LinkedIn, Netflix, DoorDash, Figma, Pinterest (tech-talks)",
+        "LeadDev Engineering Leadership Report 2026: AI-Augmented Engineering Teams and Staff+ Role Evolution (tech-talks)",
+        "Generative Recommendation (GenRec/xGR) Model Serving Architecture — beam search with shared KV cache, prefill-only scoring, beam width memory pressure (ml-systems)",
+        "AI-powered SRE platform — autonomous incident detection and remediation: Traversal AI $120M Series B at $1B valuation (business-problems)",
+        "Modular power and cooling infrastructure for AI inference data centers: Torus $500M growth capital (business-problems)",
+        "AI inference cost governance — FinOps for LLM serving, model tiering, token budgets, build vs buy breakeven (org-decisions)"
+      ]
+    },
     {
       "timestamp": "2026-11-27T10:00:00Z",
       "type": "drill+market-scan",
