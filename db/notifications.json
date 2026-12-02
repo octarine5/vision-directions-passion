@@ -2,9 +2,19 @@
   "metadata": {
     "category": "notifications",
     "display_name": "Trigger Notifications",
-    "last_updated": "2026-12-01"
+    "last_updated": "2026-12-02"
   },
   "entries": [
+    {
+      "timestamp": "2026-12-02T10:00:00Z",
+      "type": "drill",
+      "title": "Daily drill: Aurora MySQL 8.0.37 binlog_row_image=FULL — AWS DMS CDC OOM, 56-Minute Replay Corrupts Redshift ML Feature Table, SageMaker CTR -7.2%",
+      "summary": "Added Hard Database hotfix drill: AWS DMS 3.5.3 CDC task OOMs (`java.lang.OutOfMemoryError: Java heap space at BinlogReader.uncompressRow`) after a 7.8 KB JSON embedding column is added to an Aurora MySQL 8.0.37 table, inflating binlog events 18.7× (847 B → 15.8 KB) due to `binlog_row_image=FULL`; DMS replays 8.4M events from a 56-minute-old checkpoint and silently overwrites 2.1M Redshift ML feature rows with stale data; SageMaker daily training job reads the corrupted table mid-replay, trains on mixed state, deploys a degraded model at 16:30 UTC, and recommendation CTR falls 7.2% for 3 hours before an A/B test analyst detects it. Fix: set `binlog_row_image=MINIMAL` on Aurora parameter group, add DMS task-failure CloudWatch alarm → PagerDuty P1, add Redshift row-version conditional UPSERT guard, and gate SageMaker training pipelines on DMS replication lag < 60 seconds.",
+      "tasks": ["drill"],
+      "items_added": [
+        "Aurora MySQL 8.0.37 binlog_row_image=FULL — AWS DMS CDC Task OOM After 7.8 KB JSON Embedding Column Added, 56-Minute Checkpoint Replay Silently Corrupts Redshift ML Feature Table with Stale Rows, SageMaker Recommendation CTR Degrades 7.2% for 3 Hours (production-drills, Hotfix Drills — Database & Storage)"
+      ]
+    },
     {
       "timestamp": "2026-12-01T10:00:00Z",
       "type": "drill",
