@@ -2,9 +2,19 @@
   "metadata": {
     "category": "notifications",
     "display_name": "Trigger Notifications",
-    "last_updated": "2026-12-02"
+    "last_updated": "2026-12-03"
   },
   "entries": [
+    {
+      "timestamp": "2026-12-03T10:00:00Z",
+      "type": "drill",
+      "title": "Daily drill: TensorRT-LLM 0.14.1 LoRA Hot-Reload NCCL Group Destroy Race — Multi-Tenant LLM Serving Deadlock on 4× H100 Tensor Parallel, 2,847 Requests Frozen for 28 Minutes",
+      "summary": "Added Hard ML Serving hotfix drill: TensorRT-LLM 0.14.1 with dynamic LoRA on GKE a3-highgpu-4g (4× H100 SXM5) — a tenant LoRA adapter hot-reload (rank 16 → 32) triggers an NCCL communicator rebuild; concurrently, Ray Serve’s health check fires a dummy forward pass that also calls ncclGroupStart(), creating a nested group depth=2 that NCCL 2.20.5 does not support; all 4 GPUs deadlock in a cross-process mutex wait; 3 restart attempts fail because the CUDA driver still owns the NCCL comm; full pod restart takes 4 minutes; 2,847 queued LLM requests timeout, $94K impact. Fix: add asyncio lock to serialize health checks during LoRA reload; upgrade NCCL to 2.21.0 (adds nested group stack support); drain replicas before hot-reload; add Prometheus alert on cuda_nccl_group_active > 0 for 60s.",
+      "tasks": ["drill"],
+      "items_added": [
+        "TensorRT-LLM 0.14.1 LoRA Hot-Reload NCCL Group Destroy Race During Health Check — Multi-Tenant LLM Serving Deadlock on 4× H100 Tensor Parallel, 2,847 Requests Frozen for 28 Minutes (production-drills, Hotfix Drills — ML Serving)"
+      ]
+    },
     {
       "timestamp": "2026-12-02T10:00:00Z",
       "type": "drill",
