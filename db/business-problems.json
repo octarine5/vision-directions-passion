@@ -11,7 +11,7 @@
       "TAM",
       "Tags"
     ],
-    "last_updated": "2026-11-30"
+    "last_updated": "2026-12-04"
   },
   "sections": [
     {
@@ -235,6 +235,41 @@
             "ml"
           ],
           "added": "2026-11-30"
+        },
+        {
+          "problem": "General-purpose robot foundation model at human-level dexterity — generalist physical AI platform for manufacturing, logistics, and lab automation",
+          "enterprise": "Genesis AI ($500M Series A at $3.5B, Nov 17, 2026; Khosla Ventures + Eclipse + Premji Invest led; building Eno, a general-purpose robot targeting human-level dexterity for unstructured environments; deploying to manufacturing/logistics/lab operators by end-2026)",
+          "market_fit": "Genesis AI's $500M Series A at $3.5B on Nov 17 signals the 'generalist robot foundation model' category is maturing past single-task robots. Eno is the first credibly-funded embodied AI platform targeting human-level dexterity across unstructured environments — the same unsolved problem FieldAI addressed for GPS-denied outdoor settings, now targeting indoor structured commercial deployments. For ML platform engineers: generalist robot inference has the most demanding real-time serving requirements of any physical AI category — sub-5ms policy inference from camera inputs at 30–60 Hz, with zero tolerance for latency jitter. The serving stack requires co-designed edge silicon + ultra-low-latency model serving runtime, creating a new class of inference infrastructure distinct from cloud-based LLM serving. The $3.5B valuation on a Series A reflects investor conviction that the first team to ship a robot that generalizes to arbitrary manipulation tasks owns the platform layer for the physical AI era.",
+          "tam": "$50B+",
+          "tags": [
+            "ml",
+            "infra",
+            "robotics"
+          ],
+          "added": "2026-12-04"
+        },
+        {
+          "problem": "Agentic AI coding infrastructure at hyperscale — autonomous software engineering agents managing production codebases at $78B valuation validates the category",
+          "enterprise": "Cognition AI ($3B round at $78B valuation, Dec 3, 2026; up from $26B in May 2026; SpaceX reported as potential acquirer per Bloomberg; building Devin, the autonomous software engineering agent)",
+          "market_fit": "Cognition AI's $3B raise at $78B on December 3 — a 3× valuation jump in 7 months — is the strongest signal yet that agentic coding is no longer a productivity feature but a distinct infrastructure category. At $78B, Cognition is valued above Cloudflare and approaching Databricks — implying investors believe Devin's total addressable market extends beyond developer productivity into autonomous software operations (incident response, continuous refactoring, security patching, test generation). The SpaceX acquisition interest signals that vertically-integrated hardware-software companies see autonomous coding agents as mission-critical infrastructure, not an external SaaS layer. For Staff+ engineers: the valuation implies that agentic coding agents will be evaluated on reliability and correctness SLOs (not just throughput), requiring the same observability and incident management rigor as production ML serving infrastructure. The 2026-2027 engineering management challenge is not whether to adopt agentic coding tools — it's how to establish review gates, correctness metrics, and rollback mechanisms for AI-generated code at production velocity.",
+          "tam": "$100B+",
+          "tags": [
+            "ml",
+            "biz"
+          ],
+          "added": "2026-12-04"
+        },
+        {
+          "problem": "AI agent security and governance consolidating into application delivery networks — network security vendors acquiring agent behavior monitoring platforms",
+          "enterprise": "F5 Networks (acquires Zenity for ~$700M, early Dec 2026); Zenity (AI agent security/governance: monitors agentic AI behavior, detects prompt injection attacks, enforces agent action policies across enterprise agentic deployments)",
+          "market_fit": "F5's ~$700M acquisition of Zenity in early December 2026 follows the CrowdStrike/Fiddler+Dreadnode pattern (Nov 2026) and completes a consolidation sweep: ML observability (Dynatrace/Arize Aug 2026), ML + adversarial AI security (CrowdStrike Nov 2026), and now AI agent governance (F5 Dec 2026) have all been absorbed into enterprise security platforms within 4 months. Zenity specialized in monitoring agentic AI behavior — detecting prompt injection attacks, unauthorized tool use, and policy violations by autonomous agents deployed via LLM orchestration frameworks (LangGraph, AutoGen, CrewAI). F5's strategic rationale: application delivery networks sit at the ingress layer of every enterprise agentic deployment (the Nginx/F5 BIG-IP load balancer is often the first hop for external AI agent traffic). Bundling agent behavior monitoring into the existing application delivery layer gives F5 a 'land and expand' motion in every existing customer's agentic stack. For ML platform engineers: standalone AI agent security vendors (Lakera, Protect AI, Rebuff) face the same consolidation risk as ML observability vendors did in 2026 — the enterprise procurement path for AI security is through existing security vendors, not greenfield AI-security-specific budgets.",
+          "tam": "$15B",
+          "tags": [
+            "infra",
+            "ml",
+            "biz"
+          ],
+          "added": "2026-12-04"
         }
       ]
     },
