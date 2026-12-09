@@ -2,9 +2,21 @@
   "metadata": {
     "category": "notifications",
     "display_name": "Trigger Notifications",
-    "last_updated": "2026-12-08"
+    "last_updated": "2026-12-09"
   },
   "entries": [
+    {
+      "timestamp": "2026-12-09T10:00:00Z",
+      "type": "drill",
+      "title": "Daily drill: SGLang 0.4.1 RadixArk Global LRU Cache Eviction — Multi-Tenant Burst Spikes TTFT 18× While GPU Shows 97% Utilization",
+      "summary": "Added Hard ML Serving hotfix drill: SGLang 0.4.1 RadixArk global LRU eviction — Titan Robotics (new enterprise tenant) sends 2,400 concurrent API calls with 2,048-token unique system prompts, writing 4.9 GB of zero-overlap KV cache entries that evict all 11 existing tenants' warm prefix caches; SGLang's global (non-tenant-isolated) LRU in v0.4.1 offers no protection; cache hit rate drops from 87% to 3%, P99 TTFT spikes from 180ms to 3,241ms (18×) for 23 minutes while GPU stays at 97% utilization (masking the issue as GPU saturation), 1.8M requests degraded across all 12 tenants, $94K SLA credit liability. Fix: upgrade to SGLang 0.5.0 with per-tenant LRU partitioning, add cache hit rate Prometheus alert (< 0.5 for 2m → PagerDuty P2), and enforce per-tenant concurrency caps at the API gateway layer.",
+      "tasks": [
+        "drill"
+      ],
+      "items_added": [
+        "SGLang 0.4.1 RadixArk Global LRU Cache Eviction During Multi-Tenant Burst — New Enterprise Tenant's Zero-Overlap Prefix Requests Evict Warm KV Cache for All Tenants, TTFT Spikes 18× While GPU Shows 97% Utilization, 1.8M Requests Degraded for 23 Minutes (production-drills, Hotfix Drills — ML Serving)"
+      ]
+    },
     {
       "timestamp": "2026-12-04T10:00:00Z",
       "type": "drill+market-scan",
