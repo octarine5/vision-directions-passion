@@ -2,9 +2,21 @@
   "metadata": {
     "category": "notifications",
     "display_name": "Trigger Notifications",
-    "last_updated": "2026-12-09"
+    "last_updated": "2026-12-10"
   },
   "entries": [
+    {
+      "timestamp": "2026-12-10T10:00:00Z",
+      "type": "drill",
+      "title": "Daily drill: GCP Cloud Armor OWASP CRS false-positive surge — text-to-SQL LLM assistant payload blocks 31% of inference requests at load balancer for 22 minutes",
+      "summary": "Added Hard Infrastructure & Networking hotfix drill: GCP Cloud Armor `sqli-v33-stable` rule (libinjection fingerprinting) false-positives on a text-to-SQL assistant endpoint — users submitting natural-language SQL descriptions trigger DENY at the global load balancer; application logs show 0 errors (requests never reach GKE); 847 blocked requests/min for 22 minutes; fix involves a priority-900 allow rule scoped to the authenticated endpoint, long-term targeted preconfiguredWafConfig exclusion preserving XSS/RFI protections, and a WAF pre-launch checklist gate for freeform-text endpoints.",
+      "tasks": [
+        "drill"
+      ],
+      "items_added": [
+        "GCP Cloud Armor OWASP CRS ModSecurity sqli-v33-stable False-Positive Surge — Text-to-SQL LLM Assistant Payload Triggers SQL Injection Detection, 31% of Inference Requests Return HTTP 403 at Load Balancer Layer Invisible to Application for 22 Minutes (production-drills, Hotfix Drills — Infrastructure & Networking)"
+      ]
+    },
     {
       "timestamp": "2026-12-09T10:00:00Z",
       "type": "drill",
