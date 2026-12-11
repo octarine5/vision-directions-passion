@@ -11,7 +11,7 @@
       "TAM",
       "Tags"
     ],
-    "last_updated": "2026-12-04"
+    "last_updated": "2026-12-11"
   },
   "sections": [
     {
@@ -1680,6 +1680,41 @@
             "scale"
           ],
           "added": "2026-11-13"
+        },
+        {
+          "problem": "Managed AI inference API at hyperscale — dedicated inference PaaS surpasses $3B Series G, signals category maturation beyond startup stage",
+          "enterprise": "Baseten ($3B Series G, Dec 3, 2026, Sands Capital + Altimeter; serves production inference for Mistral, Llama, Flux, Stable Diffusion, and custom models; competes with Fireworks AI, Together AI, Groq, Replicate)",
+          "market_fit": "Baseten's $3B Series G on December 3, 2026 — led by Sands Capital and Altimeter — is the largest inference PaaS round in history and signals that managed AI inference has crossed from startup territory into infrastructure category. Baseten's model is enterprise-focused: dedicated GPU clusters, custom model deployment, sub-100ms p99 latency SLAs, and SOC2 compliance — filling the gap between 'shared API' (OpenAI/Anthropic) and 'raw GPU rental' (CoreWeave/Lambda Labs). The round comes on the same week that Fireworks AI reported $1B+ ARR (Series D in July 2026 at $17.5B valuation), confirming that large enterprises are spending material budget on managed open-weight inference, not just frontier API calls. For Staff+ ML engineers: (1) The $3B round at a stage where competitors already exist at large scale ($1B+ ARR at Fireworks) means investors expect a winner-takes-most dynamic in enterprise managed inference — expect aggressive pricing pressure and SLA competition in 2027. (2) Baseten's focus on custom model deployment (vs. hosted standard models) positions it for enterprises running proprietary fine-tuned models where Together/Fireworks's standard model catalogs don't apply. (3) The Series G size suggests Baseten is preparing for an IPO or strategic acquisition — watch for enterprise contract terms that lock in multi-year pricing ahead of such a liquidity event.",
+          "tam": "$30B",
+          "tags": [
+            "ml",
+            "infra"
+          ],
+          "added": "2026-12-11"
+        },
+        {
+          "problem": "Hyperscaler custom AI chip software co-design — cloud providers acquiring AI compiler and kernel optimization teams to maximize proprietary silicon utilization",
+          "enterprise": "Amazon (acquires Decart AI technology + founding team, ~$7.5B reported, Dec 4, 2026, to accelerate AWS Trainium 3/4 chip utilization); Google (TPU XLA compiler team, internal); Microsoft (Maia 100 chip + DeepSpeed optimizations, internal); Meta (MTIA + PyTorch compiler, internal)",
+          "market_fit": "Amazon's reported ~$7.5B acquisition of Decart AI's optimization technology and founding team (December 4, 2026, confirmed by multiple outlets) is the clearest signal yet that hyperscalers are aggressively pursuing custom silicon software co-design as a competitive moat. Decart built techniques for maximizing hardware utilization for AI workloads — specifically kernel fusion, memory hierarchy optimization, and compile-time scheduling for non-NVIDIA architectures. Amazon's strategic rationale: Trainium 2 delivers ~2× cost-performance vs H100 for inference on AWS, but only when workloads are compiled to fully exploit its TensorEngine architecture. Without a world-class compiler and kernel team, Trainium chips underperform NVIDIA on most ML workloads, limiting customer adoption. The $7.5B price (Decart raised only ~$150M in prior funding) reflects a 50× acquisition premium — Amazon is paying for the team and IP, not an established revenue base. This acquisition continues a pattern: Google acquiring DeepMind (AlphaChip), Microsoft investing in DeepSpeed, Meta building PTD (PyTorch Distributed) in-house. The message: custom silicon provides cost advantages only when paired with software that fully exploits its architecture. For Staff+ ML engineers: (1) If your inference stack runs on AWS, watch for Trainium 3/4 announcements in 2027 with significantly better out-of-box benchmark numbers — the Decart team will have been compiling to Trainium for 12+ months by then. (2) NVIDIA's moat is not just hardware; it is the CUDA ecosystem. Each hyperscaler acquiring AI compiler expertise is a direct attempt to close that gap. (3) Budget for 2027-2028 annual planning should account for potential Trainium/Inferentia cost-performance parity with H100 for inference workloads — the ROI calculation for multi-cloud AI inference is changing.",
+          "tam": "$40B+",
+          "tags": [
+            "infra",
+            "ml",
+            "biz"
+          ],
+          "added": "2026-12-11"
+        },
+        {
+          "problem": "AI-powered enterprise software modernization — converting legacy codebases and workflows to AI-native systems at scale",
+          "enterprise": "Conduct ($100M Series C at $1.35B valuation, Dec 10, 2026, Iconiq Growth leading; uses AI agents to analyze, refactor, and modernize legacy enterprise software — COBOL, Java EE, Oracle Forms, mainframe PL/I); also: GitHub Copilot Workspace, Amazon Q Developer, Moderne (OST recipe platform)",
+          "market_fit": "Conduct's $100M Series C at a $1.35B valuation — led by Iconiq Growth on December 10, 2026 — validates enterprise software modernization as a distinct AI category worth institutional capital at scale. Conduct's approach: deploy AI agents that analyze legacy enterprise codebases (COBOL, Oracle Forms, Java EE mainframe systems), generate migration plans, and autonomously execute refactoring and rewrites with human-in-the-loop validation at key decision gates. The market size signal: the Global 2000 runs approximately 220 billion lines of COBOL-era legacy code, with estimated $3T in annual business value at risk from 'technical debt bankruptcy' — undocumented systems where the original developers have retired and no living person fully understands the codebase. AI-powered modernization at $1.35B valuation with Iconiq suggests Conduct has demonstrated credible production deployments (not just demos). For Staff+ engineers: (1) AI-powered codebase refactoring is moving from 'experimental copilot feature' to 'enterprise migration program' — the market is maturing from individual developer productivity (Copilot) to system-level transformation (Conduct). (2) The technical challenge is non-trivial: COBOL-to-Java-to-cloud migrations have historically had 60-70% failure rates even with large consulting teams; AI adds automation but requires deep correctness verification. (3) Watch for acqui-hire interest from large consulting firms (Accenture, Deloitte, IBM Consulting) that run modernization programs at Fortune 500 clients — Conduct at $1.35B is a plausible acquisition target for a firm trying to AI-augment its modernization practice.",
+          "tam": "$20B",
+          "tags": [
+            "infra",
+            "biz",
+            "ml"
+          ],
+          "added": "2026-12-11"
         }
       ]
     }

@@ -2,9 +2,25 @@
   "metadata": {
     "category": "notifications",
     "display_name": "Trigger Notifications",
-    "last_updated": "2026-12-10"
+    "last_updated": "2026-12-11"
   },
   "entries": [
+    {
+      "timestamp": "2026-12-11T10:00:00Z",
+      "type": "drill+market-scan",
+      "title": "Friday update: GCP Dataflow Beam 2.55 event-time timer loss drill + 3 market signals (Baseten $3B, Amazon/Decart $7.5B, Conduct $100M)",
+      "summary": "Added Hard Distributed Systems hotfix drill: GCP Dataflow Apache Beam 2.55 Drain-then-Update event-time timer loss — Java 21 stateful DoFn 12-hour window triggers orphaned at drain snapshot; 2.8M active users' behavioral feature aggregations freeze at pre-drain values or grow unboundedly; personalized ML ranking CTR collapses 38% for 2h 14m with zero infrastructure errors or alerts; fix: timer re-registration guard pattern on first post-drain processElement call + CI drain-and-replace integration test. Market Signal Scan added 3 entries: (1) Baseten $3B Series G (Dec 3) — largest managed inference PaaS round in history, signals category maturation from startup to infrastructure; (2) Amazon acquires Decart AI (~$7.5B, Dec 4) — Trainium chip software co-design acquisition, 50× premium on $150M funding; (3) Conduct $100M at $1.35B (Dec 10, Iconiq) — AI-powered enterprise software modernization (COBOL/legacy refactoring) reaches institutional capital scale.",
+      "tasks": [
+        "drill",
+        "market-scan"
+      ],
+      "items_added": [
+        "GCP Dataflow Apache Beam 2.55 Drain-then-Update Event-Time Timer Loss — Java 21 Stateful DoFn 12-Hour Window Triggers Orphaned at Drain Snapshot, 2.8M Active User Feature Aggregations Freeze, ML Ranking CTR -38% for 2h 14m with Zero Errors (production-drills, Hotfix Drills — Distributed Systems)",
+        "Managed AI inference PaaS at hyperscale — Baseten $3B Series G, Dec 3, 2026 (business-problems, AI & Software Infrastructure)",
+        "Hyperscaler custom AI chip software co-design — Amazon acquires Decart AI ~$7.5B, Dec 4, 2026 (business-problems, AI & Software Infrastructure)",
+        "AI-powered enterprise software modernization — Conduct $100M Series C at $1.35B valuation, Dec 10, 2026 (business-problems, AI & Software Infrastructure)"
+      ]
+    },
     {
       "timestamp": "2026-12-10T10:00:00Z",
       "type": "drill",
