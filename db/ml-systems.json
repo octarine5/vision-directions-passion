@@ -10,7 +10,7 @@
       "Tags",
       "Resources"
     ],
-    "last_updated": "2026-12-07"
+    "last_updated": "2026-12-14"
   },
   "sections": [
     {
@@ -1018,6 +1018,46 @@
             }
           ],
           "added": "2026-12-07"
+        },
+        {
+          "topic": "SGLang v1.0 — Rust-Native sgl-router and Production-Stable Multi-Backend LLM Serving",
+          "concepts": "v1.0 drops the Python router entirely in favor of sgl-router v0.1.0 (Rust), establishing a stable API surface with explicit breaking-change rules. RadixAttention prefix caching and speculative decoding are the primary performance differentiators vs vLLM. The Rust router eliminates Python GIL overhead on the routing hot path and reduces P99 router latency by 40–70% under multi-tenant burst traffic. v1.0 also adds multi-modal serving parity with vLLM and breaks backward compatibility with deprecated v0.x CLI flags. Staff+ note: SGLang v1.0 is now a credible production alternative to vLLM for cache-heavy agentic workloads—the Rust router removes the last performance objection and stable versioning reduces upgrade-churn risk.",
+          "tags": [
+            "infra",
+            "ml",
+            "scale"
+          ],
+          "resources": [
+            {
+              "title": "SGLang v1.0.0 Blog Post (LMSYS, December 4, 2026)",
+              "url": "https://www.lmsys.org/blog/2026-12-04-sglang-v1"
+            },
+            {
+              "title": "SGLang GitHub Releases",
+              "url": "https://github.com/sgl-project/sglang/releases"
+            }
+          ],
+          "added": "2026-12-14"
+        },
+        {
+          "topic": "Token-Level LLM Routing — Async Handoffs and Delayed Batching for Heterogeneous Model Fleets (TokenRouter, NeurIPS 2026)",
+          "concepts": "TokenRouter dispatches individual tokens asynchronously to dedicated subservers for each candidate model (spec-decode draft vs target, small vs large model), decoupling routing decisions from batch scheduling via a delayed-batching scheduler whose hyperparameters are derived analytically from a per-subserver throughput model. Eliminates step-desynchronization and batch-admission-delay—the two bottlenecks that make request-level LLM routing inefficient across heterogeneous model fleets. Reports 1.83–64.29× higher decoding throughput vs request-level routing. Staff+ note: directly applicable to teams running speculative decoding or model-switching architectures where heterogeneous server speeds cause head-of-line blocking at request granularity.",
+          "tags": [
+            "infra",
+            "ml",
+            "scale"
+          ],
+          "resources": [
+            {
+              "title": "TokenRouter paper (arXiv 2610.12242)",
+              "url": "https://arxiv.org/abs/2610.12242"
+            },
+            {
+              "title": "NeurIPS 2026 Poster #152140",
+              "url": "https://neurips.cc/virtual/2026/poster/152140"
+            }
+          ],
+          "added": "2026-12-14"
         }
       ]
     },

@@ -3,7 +3,7 @@
     "category": "tech-talks",
     "display_name": "Tech Talks",
     "layout": "cards",
-    "last_updated": "2026-12-07"
+    "last_updated": "2026-12-14"
   },
   "sections": [
     {
@@ -749,6 +749,38 @@
           "venue": "NeurIPS 2026 / arXiv April 2026",
           "description": "Removes host CPU from the steady-state LLM inference path: a BlueField-4 SmartNIC handles request routing via RDMA zero-copy to GPU HBM; a persistent GPU kernel owns continuous batching, KV cache management, and scheduling. Achieves 8.47x P99 TTFT reduction and 48.6% energy-per-token reduction vs TensorRT-LLM/vLLM/SGLang; near-zero CPU noisy-neighbor degradation vs up to 100x in existing stacks",
           "added": "2026-12-07"
+        },
+        {
+          "title": "How vLLM and NVIDIA NIM Accelerate Open Model Inference",
+          "url": "https://vllm.ai/blog/2026-12-09-vllm-nvidia-nim-open-model-inference",
+          "speaker": "vLLM Team / NVIDIA NIM Team",
+          "venue": "vLLM Blog (December 9, 2026)",
+          "description": "Joint post showing how vLLM powers NVIDIA NIM deployments for 30+ validated open models\u2014Nemotron 3.5 Super VL, MiniMax-M3, Qwen3.8-Flash-Next, Kimi K3\u2014using community 'vLLM Recipes' tested across H100/H200/B200/B300/Grace Blackwell. NIM microservices layer vulnerability-scanned defaults on top of vLLM recipes, plus multi-node Kubernetes deployments via NVIDIA Dynamo and a model-free NIM container for custom weights. Staff+ note: illustrates how the vLLM/NIM split of concerns works in practice\u2014vLLM owns the inference engine, NIM owns the validated packaging and security scanning.",
+          "added": "2026-12-14"
+        },
+        {
+          "title": "SGLang v1.0.0: Production-Grade LLM Serving with Rust-Native Router",
+          "url": "https://www.lmsys.org/blog/2026-12-04-sglang-v1",
+          "speaker": "SGLang / LMSYS Team",
+          "venue": "LMSYS Blog (December 4, 2026)",
+          "description": "SGLang v1.0.0 consolidates 1,835 PRs from 418 contributors and introduces sgl-router v0.1.0 rewritten in Rust, dropping the previous Python router for throughput and reliability. Establishes stable versioning rules and breaks backward compatibility with deprecated v0.x flags. Marks SGLang as production-first, particularly for RadixAttention prefix-caching and speculative decoding workloads where it benchmarks above vLLM on cache-heavy agentic traffic. Staff+ note: v1.0 signals a credible production alternative to vLLM for teams with prefix-cache-heavy workloads\u2014the Rust router removes the last performance objection.",
+          "added": "2026-12-14"
+        },
+        {
+          "title": "Inference in Netflix's Model Serving: From Classical ML to LLMs",
+          "url": "https://netflixtechblog.com/inference-in-netflixs-model-serving-from-classical-ml-to-llms",
+          "speaker": "Rajat Shah, Fan Yang, Daneo Zhang (Netflix)",
+          "venue": "Netflix TechBlog (December 2026)",
+          "description": "Traces Netflix's serving evolution from JNI-based JVM inference to a unified Triton platform handling 300+ model types at ~1 million requests/second, using the Open Inference Protocol (KServe V2) as the unified contract. The JVM layer retains routing, feature retrieval, and post-processing, while Triton handles pure inference. vLLM serves LLM workloads with structured-output token filtering alongside Triton's classical-ML models. Staff+ note: the clearest public description of a large-scale hybrid (classical ML + LLM) serving architecture with a shared protocol layer\u2014useful for teams unifying legacy scoring models and new GenAI under a single platform.",
+          "added": "2026-12-14"
+        },
+        {
+          "title": "TokenRouter: Efficient Serving System for Token-Level LLM Routing",
+          "url": "https://arxiv.org/abs/2610.12242",
+          "speaker": "Authors from Tsinghua University / CMU",
+          "venue": "NeurIPS 2026 (poster, Sydney, December 9, 2026)",
+          "description": "Routes individual tokens (not full requests) to different LLM backends using async handoffs that decouple routing decisions from batch scheduling; uses a delayed-batching scheduler on each subserver with hyperparameters derived analytically from a throughput model. Addresses step-desynchronization and batch-admission-delay problems inherent in request-level routing across heterogeneous model fleets. Reports 1.83\u201364.29\u00d7 higher decoding throughput vs existing request-level routing systems. Staff+ note: relevant to teams running spec-decode or model-switching setups where head-of-line blocking across backends is the bottleneck.",
+          "added": "2026-12-14"
         }
       ]
     },

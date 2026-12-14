@@ -2,9 +2,28 @@
   "metadata": {
     "category": "notifications",
     "display_name": "Trigger Notifications",
-    "last_updated": "2026-12-11"
+    "last_updated": "2026-12-14"
   },
   "entries": [
+    {
+      "timestamp": "2026-12-14T10:00:00Z",
+      "type": "knowledge-base",
+      "title": "Monday update: Apache Iceberg drill + knowledge base refresh (tech-talks, ml-systems)",
+      "summary": "Task 1 (Drill): Added Hard Distributed Systems hotfix drill — Apache Iceberg 1.7 optimistic concurrency commit storm on EMR on EKS; nightly Spark compaction job (max-concurrent-file-group-rewrites=32) races Flink 1.20 CDC ingestion, generating 340 Glue UpdateTable calls/sec against the 100 req/sec default limit; PyIceberg serving layer falls back to 34-minute stale snapshot with zero alerts; 1.72M user feature updates invisible to recommendation model, CTR -6.4% ($78K). Fix: reduce max-concurrent-file-group-rewrites=1 or use Iceberg branch+merge for zero-conflict compaction; add feature_snapshot_staleness_seconds Prometheus gauge alert at 300s. Task 2 (Knowledge Base): (1) tech-talks: added 4 new talks — vLLM+NVIDIA NIM open model inference (Dec 9), SGLang v1.0.0 Rust-native router (Dec 4 LMSYS), Netflix model serving evolution from JVM to Triton+vLLM (Netflix TechBlog Dec 2026), TokenRouter token-level LLM routing NeurIPS 2026 paper; (2) ml-systems: added SGLang v1.0 Rust sgl-router architecture and TokenRouter async token-level routing for heterogeneous model fleets.",
+      "tasks": [
+        "drill",
+        "knowledge-base"
+      ],
+      "items_added": [
+        "Apache Iceberg 1.7 Optimistic Concurrency Commit Storm — EMR on EKS Compaction Races Flink 1.20 CDC Ingestion, AWS Glue Catalog Throttled at 340 req/sec, PyIceberg Feature Reads Serve 34-Minute Stale Snapshot, ML Ranking CTR -6.4% (production-drills, Hotfix Drills — Distributed Systems)",
+        "How vLLM and NVIDIA NIM Accelerate Open Model Inference (tech-talks, vLLM Blog Dec 9, 2026)",
+        "SGLang v1.0.0: Production-Grade LLM Serving with Rust-Native Router (tech-talks, LMSYS Blog Dec 4, 2026)",
+        "Inference in Netflix's Model Serving: From Classical ML to LLMs (tech-talks, Netflix TechBlog Dec 2026)",
+        "TokenRouter: Efficient Serving System for Token-Level LLM Routing (tech-talks, NeurIPS 2026)",
+        "SGLang v1.0 — Rust-Native sgl-router and Production-Stable Multi-Backend LLM Serving (ml-systems)",
+        "Token-Level LLM Routing — Async Handoffs and Delayed Batching for Heterogeneous Model Fleets (ml-systems)"
+      ]
+    },
     {
       "timestamp": "2026-12-11T10:00:00Z",
       "type": "drill+market-scan",
