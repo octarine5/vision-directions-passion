@@ -11,7 +11,7 @@
       "TAM",
       "Tags"
     ],
-    "last_updated": "2026-12-11"
+    "last_updated": "2026-12-18"
   },
   "sections": [
     {
@@ -270,6 +270,29 @@
             "biz"
           ],
           "added": "2026-12-04"
+        },
+        {
+          "problem": "Training-data curation as a standalone AI infra layer — automated dataset selection and synthesis to cut pretraining cost and improve model quality",
+          "enterprise": "DatologyAI ($100M Series B at $1B valuation, announced Dec 7, 2026; co-led by Bain Capital Ventures and NEA; automated data curation for training foundation and domain models)",
+          "market_fit": "DatologyAI's $100M Series B at a $1B valuation (reported Dec 7, 2026) signals that data quality, not just compute, is now investable as its own infrastructure layer. Its pitch: curate and filter training corpora automatically so teams reach target quality with fewer tokens and less GPU spend. For ML platform engineers, data-selection pipelines become a first-class platform concern next to feature stores and eval harnesses; buy-vs-build decisions hinge on whether curation quality compounds across models. Figures are consistent across outlets (Reuters-cited); investor detail beyond the co-leads is not confirmed.",
+          "tam": "$20B",
+          "tags": [
+            "infra",
+            "ml",
+            "biz"
+          ],
+          "added": "2026-12-18"
+        },
+        {
+          "problem": "Water-free, high-density cooling for AI data centers — thermal limits as the binding constraint on GPU cluster expansion",
+          "enterprise": "Karman Industries ($320M Series B at $1.6B post-money, Dec 11, 2026; co-led by Interlagos and Riot Ventures with Google, Microsoft, Jane Street and Vertiv participating); also Vertiv, Schneider Electric, LiquidStack",
+          "market_fit": "Karman's $320M Series B (Dec 11, 2026) shows hyperscaler and trading-firm capital moving down the stack into physical constraints: power and cooling now gate AI capacity as much as chip supply. Waterless cooling addresses siting and permitting limits in water-stressed regions. Participation by Google and Microsoft suggests design-in demand rather than purely financial interest. For serving teams, cooling-driven rack density affects GPU placement, capacity-planning lead times and cost per inference-hour. Investor list is confirmed by only one source; valuation and round size appear across several outlets.",
+          "tam": "$30B",
+          "tags": [
+            "infra",
+            "biz"
+          ],
+          "added": "2026-12-18"
         }
       ]
     },
