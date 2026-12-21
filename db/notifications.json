@@ -2,7 +2,7 @@
   "metadata": {
     "category": "notifications",
     "display_name": "Trigger Notifications",
-    "last_updated": "2026-12-18"
+    "last_updated": "2026-12-21"
   },
   "entries": [
     {
@@ -2501,6 +2501,18 @@
         "Redis 7.2 Cluster Slot Migration Mid-Flight During Resharding — Go go-redis 9.5 MOVED/ASK Redirect Loop Exhausts Retry Budget, 14% of Embedding Cache Lookups Fall Through to Postgres on GCP GKE, Postgres CPU Hits 94% and p99 Ranking Latency Rises 180ms → 2.4s for 17 Minutes (production-drills, Hotfix Drills — Database & Storage)",
         "DatologyAI $100M Series B (business-problems)",
         "Karman Industries $320M Series B (business-problems)"
+      ]
+    },
+    {
+      "timestamp": "2026-12-21T16:10:00Z",
+      "type": "knowledge-base",
+      "title": "Monday update: ALB/ECS graceful-shutdown drill",
+      "summary": "Added a Medium API drill on ALB deregistration delay vs ECS stopTimeout with a Rust axum service. Knowledge-base refresh added nothing: web search surfaced no verifiable new items and WebFetch could not reach infoq.com (network allowlist).",
+      "tasks": [
+        "drill"
+      ],
+      "items_added": [
+        "AWS ALB + ECS Fargate Rolling Deploy — Rust axum 0.7 Ignores SIGTERM Drain, ALB Deregistration Delay (300s) Outlasts ECS stopTimeout (30s), In-Flight Streaming Inference Requests Cut with HTTP 502 and 'upstream prematurely closed', 6.1% of Requests Fail for 9 Minutes During Every Deploy (production-drills, Hotfix Drills — API & Request Path)"
       ]
     }
   ]

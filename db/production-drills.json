@@ -3,7 +3,7 @@
     "category": "production-drills",
     "display_name": "Production Drills",
     "layout": "drills",
-    "last_updated": "2026-12-18"
+    "last_updated": "2026-12-21"
   },
   "sections": [
     {
@@ -132,6 +132,27 @@
             "gke"
           ],
           "added": "2026-12-07"
+        },
+        {
+          "drill": "AWS ALB + ECS Fargate Rolling Deploy — Rust axum 0.7 Ignores SIGTERM Drain, ALB Deregistration Delay (300s) Outlasts ECS stopTimeout (30s), In-Flight Streaming Inference Requests Cut with HTTP 502 and 'upstream prematurely closed', 6.1% of Requests Fail for 9 Minutes During Every Deploy",
+          "layer": "API (AWS ALB / ECS Fargate / Rust axum 0.7 / tokio 1.38 / CloudWatch)",
+          "difficulty": "Medium",
+          "scenario": "At 11:42 UTC a routine deploy of `ranking-api` (Rust 1.79, axum 0.7.5, tokio 1.38) is rolled out on ECS Fargate (us-east-1, 48 tasks, rolling update minimumHealthyPercent=100, maximumPercent=150) behind an internet-facing ALB. CloudWatch fires: 'ranking-api HTTPCode_ELB_502_Count = 3,412 / 5 min (threshold 50)'. ALB TargetResponseTime p99 jumps 220ms → 8.4s, and the ELB access logs show `elb_status_code=502 target_status_code=- error_reason=-` with 'target closed connection' on requests whose `request_processing_time` was already > 2s. Application dashboards show NOTHING wrong: the new tasks are healthy, application error rate is 0.0%, and CPU/memory are flat. The 502s start exactly when the first old task is stopped and end 9 minutes later when the last old task is gone; total 61,800 of 1.01M requests (6.1%) fail. The same pattern has been 'normal noise' for 4 months and was attributed to client retries. This deploy coincides with a new feature: `/v2/rank?stream=true` returns SSE-streamed LLM re-ranking explanations that take 15–45s per request, so the failures finally breach the 99.9% availability SLO (burn rate 41× over 9 minutes, 14.8% of monthly budget). Investigation: the ECS task definition has `stopTimeout=30`, the target group has `deregistration_delay.timeout_seconds=300` (default), and the axum server calls `axum::serve(listener, app).await` with NO `with_graceful_shutdown`. On SIGTERM, tokio's default handler terminates the process immediately; ECS also sends SIGKILL at 30s regardless. ALB continues routing new requests to the draining task for up to ~20s (target group state 'draining' propagates with a lag, plus keep-alive connections already pinned to that target keep sending requests), and the 15–45s streams in flight are severed mid-response. Business impact: ~$23K in dropped re-ranking sessions per deploy, 3 deploys/day.",
+          "exercise": "1. Confirm the correlation: Overlay `ECS DeploymentEvents` / `aws ecs describe-services --services ranking-api --query 'services[0].events[:20]'` ('stopped 1 running task' timestamps) on `HTTPCode_ELB_502_Count`. If 502s align with task stops and `UnHealthyHostCount` stays 0, it is a drain problem, not a health problem. Check ELB access logs in S3 with Athena: `SELECT target_ip, count(*) FROM alb_logs WHERE elb_status_code=502 AND time > '2026-12-21T11:40' GROUP BY 1` — failures concentrate on the IPs of tasks being stopped.\n2. Rule out alternatives: ALB idle timeout (default 60s) would produce 504 not 502 and would hit long streams on healthy tasks too — check `HTTPCode_ELB_504_Count` = 0 and that 502s occur only during deploys. Rule out OOM kills: `aws ecs describe-tasks` shows `stopCode=ServiceSchedulerInitiated`, exitCode=137 (SIGKILL after stopTimeout) — not OOMKilled.\n3. Root cause: three timers are mismatched. (a) App: no SIGTERM handler, so no draining. (b) ECS `stopTimeout=30s` < longest request (45s). (c) ALB deregistration delay 300s >> stopTimeout, so ALB believes it is still draining a target that ECS has already killed — and for the first seconds after SIGTERM the ALB still routes new requests there.\n4. Fix in the app: implement graceful shutdown in axum: `axum::serve(listener, app).with_graceful_shutdown(shutdown_signal())` where `shutdown_signal()` awaits `tokio::signal::unix::signal(SignalKind::terminate())`. On SIGTERM: (i) flip `/healthz` to 503 immediately so the ALB marks the target unhealthy, (ii) sleep 10–15s to let the ALB stop sending new requests (propagation delay), (iii) stop accepting and wait for in-flight streams, bounded by a 50s deadline, (iv) exit 0.\n5. Fix in the infra (Terraform): align timers to `deregistration_delay = 60`, `stopTimeout = 120` (Fargate max), and app drain deadline (50s) + propagation sleep (15s) < stopTimeout. Rule of thumb: `stopTimeout >= propagation_delay + max_request_duration + margin` and `deregistration_delay >= max_request_duration`. Also set ALB `deregistration_delay.connection_termination.enabled=false` so ALB doesn't RST open connections at timeout.\n6. Client-side hardening: have the SSE client send `Last-Event-ID` and make `/v2/rank?stream=true` resumable/idempotent so a severed stream can be retried transparently; ensure clients retry on 502 for idempotent GETs with jittered backoff.\n7. Validate: in staging run k6 with 200 concurrent 30s SSE streams while forcing `aws ecs update-service --force-new-deployment`. Assert 0 non-2xx responses and 0 truncated streams (client verifies final `event: done`). Run 3 consecutive deployments.\n8. Prevent: (a) Add alarm on `HTTPCode_ELB_502_Count > 0` correlated with deploy windows as a deploy-gate rollback signal (ECS deployment circuit breaker + CloudWatch alarm rollback). (b) Add an SLI that counts ELB-generated 5xx (not just app-emitted) — app-level metrics are blind to 502s that never reach the app. (c) Add a CI lint (conftest on Terraform plan) enforcing `stopTimeout >= deregistration_delay_effective` and flagging missing SIGTERM handling via a deploy smoke test. (d) Stop normalizing 'deploy noise' — any recurring error spike tied to a deploy is a bug with a budget cost.",
+          "tags": [
+            "aws",
+            "alb",
+            "ecs",
+            "fargate",
+            "rust",
+            "axum",
+            "graceful-shutdown",
+            "sigterm",
+            "deregistration-delay",
+            "sse",
+            "deploy"
+          ],
+          "added": "2026-12-21"
         }
       ]
     },
