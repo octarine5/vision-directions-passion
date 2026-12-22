@@ -3,7 +3,7 @@
     "category": "production-drills",
     "display_name": "Production Drills",
     "layout": "drills",
-    "last_updated": "2026-12-21"
+    "last_updated": "2026-12-22"
   },
   "sections": [
     {
@@ -1941,6 +1941,29 @@
             "cache-eviction"
           ],
           "added": "2026-12-09"
+        },
+        {
+          "drill": "MongoDB Atlas Change Stream ChangeStreamHistoryLost — Go 1.22 Embedding Refresher Resumes From Stale Token After 3h Pod Crash-Loop, Oplog Window Shrinks to 41 Minutes During Bulk Backfill, Azure AKS Personalization Index Serves 3-Hour-Old User Vectors and CTR Drops 9.4%",
+          "layer": "ML Serving (Azure AKS / Go 1.22 / MongoDB Atlas 7.0 change streams / Triton 2.44 / Qdrant 1.9)",
+          "difficulty": "Hard",
+          "scenario": "At 09:14 UTC, the personalization team notices `home-feed-ranker` CTR on Azure AKS (westeurope, 36 pods) has fallen from 4.10% to 3.72% (-9.4%) over three hours with no deploy and no latency or error-rate change (p99 118ms, 5xx 0.00%). Serving is green; quality is not. The user-embedding path: Atlas M60 replica set (`profiles-prod`, 3 nodes) -> Go 1.22 service `embedding-refresher` (mongo-driver v1.15) consuming a change stream on `users.profile_events` -> Triton 2.44 (`user_tower` ONNX, A10 nodes) -> upsert into Qdrant 1.9 (`user_vectors`). The refresher persists its resume token to a ConfigMap-backed file every 30s. Logs at 06:02 UTC show: `change stream error: (ChangeStreamHistoryLost) PlanExecutor error during aggregation :: caused by :: Resume of change stream was not possible, as the resume point may no longer be in the oplog.` Then the pod entered CrashLoopBackOff (restart backoff capped at 5m) because the startup path calls `watch(..., SetResumeAfter(savedToken))`, fails, and exits(1) rather than falling back. Dashboards only track `refresher_events_processed_total`, which flatlines at 0 but has no alert (the alert is `rate(...) == 0 for 6h`, tuned for overnight lulls). Root cause chain: (1) a data-eng bulk backfill (`$merge` into `profile_events`, 212M docs) started at 02:40 UTC and grew oplog churn ~14x, shrinking Atlas oplog window from 72h to 41 minutes (`rs.printReplicationInfo()` -> `log length start to end: 2460secs (0.68hrs)`); (2) the refresher had been wedged since 05:20 UTC on a Triton `DEADLINE_EXCEEDED` retry loop with no backoff cap, so its token fell >41 min behind; (3) when the pod was OOMKilled at 06:00 (retry buffers, 2Gi limit) the saved token pointed outside the window. Impact: 3h12m of profile events (≈1.9M updates) never applied; 11.6% of active users have vectors >3h stale; ranker recall@50 on the replay set drops 0.61 -> 0.52.",
+          "exercise": "1. Confirm quality-vs-freshness: add `max(time() - user_vectors_last_upsert_ts)` per shard; p50 vector age is 3h08m vs normal 40s. Check `kubectl logs deploy/embedding-refresher --previous | grep ChangeStreamHistoryLost` and `kubectl get pods -l app=embedding-refresher` (CrashLoopBackOff, 14 restarts).\n2. Confirm oplog window: in Atlas, `rs.printReplicationInfo()` / Metrics 'Replication Oplog Window' -> 0.68h at 02:55 vs 72h baseline; correlate with the `$merge` job from the data-eng scheduler.\n3. Mitigate (stop the bleeding): pause/throttle the backfill (`$merge` batches of 5k with 200ms sleep) and temporarily raise oplog size (`db.adminCommand({replSetResizeOplog:1, size:204800})` or Atlas oplog min-window setting of 24h). Do NOT just delete the token and call `watch()` from now: that silently skips the 3h gap.\n4. Recover the gap: start a new change stream with `SetStartAtOperationTime` at (now), record it, then run a bounded catch-up job that queries `profile_events` where `updated_at >= 2026-12-22T05:20Z` (indexed) in 10k batches, writes through Triton (batch 256, ~14k vec/s) into Qdrant with `wait=true`; verify counts against `countDocuments`. De-duplicate by `(user_id, event_seq)` so the live stream and backfill overlap is idempotent. Expect ~2.3h to complete at 1.9M events; prioritize users active in the last 24h first.\n5. Fix the code: on `ChangeStreamHistoryLost` (error code 286) or `InvalidResumeToken`, do not exit; emit `refresher_resume_failed_total`, fall back to `startAtOperationTime = lastAppliedClusterTime - 5m` and trigger the reconcile job automatically. Bound the Triton retry loop (exponential backoff, max 30s, circuit-break, dead-letter to a Kafka topic). Raise memory limit to 4Gi and cap in-flight batch buffer at 50MB.\n6. Prevent: (a) alert on freshness SLI, `vector_age_seconds p95 > 300 for 10m` (page) rather than throughput == 0; (b) alert when oplog window < 6h (warn) / < 2h (page); (c) token-age gauge: `now - token.clusterTime` > 50% of oplog window; (d) backfill guardrails: heavy `$merge` jobs must request an oplog budget and run with a canary check on window size; (e) nightly reconciliation job comparing `updated_at` max per shard in MongoDB vs Qdrant payload; (f) add an online-quality canary (CTR/recall on a held-out replay) with a 1h detection SLO so freshness bugs surface in minutes, not 3 hours.",
+          "tags": [
+            "azure",
+            "aks",
+            "mongodb",
+            "atlas",
+            "change-streams",
+            "oplog",
+            "go",
+            "triton",
+            "qdrant",
+            "embedding-freshness",
+            "ml-serving",
+            "personalization",
+            "silent-degradation"
+          ],
+          "added": "2026-12-22"
         }
       ]
     },
