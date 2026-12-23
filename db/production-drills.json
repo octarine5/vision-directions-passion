@@ -3,7 +3,7 @@
     "category": "production-drills",
     "display_name": "Production Drills",
     "layout": "drills",
-    "last_updated": "2026-12-22"
+    "last_updated": "2026-12-23"
   },
   "sections": [
     {
@@ -660,6 +660,28 @@
             "postgres"
           ],
           "added": "2026-12-18"
+        },
+        {
+          "drill": "GCP Memorystore Redis 7.0 Replica Resync Loop — client-output-buffer-limit replica 256mb 64mb 60 Trips During 1.8GB/min Feature-Write Burst, Master fork() Latency Spikes to 1.9s Every 4 Minutes, Go 1.22 Ranking Service p99 Jumps 18ms → 2.4s via 'i/o timeout' on GET",
+          "layer": "Database (GCP Memorystore for Redis 7.0 STANDARD_HA / Go 1.22 go-redis v9 / GKE 1.29 / Cloud Monitoring)",
+          "difficulty": "Hard",
+          "scenario": "At 14:20 UTC a Go 1.22 ranking service (GKE, us-central1, 120 pods, go-redis v9.5) starts alerting: 'ranking-svc p99 latency 2.41s (SLO 150ms)', with errors `redis: i/o timeout` on GET feature:user:* at 0.9% of calls. Memorystore (STANDARD_HA, 16GB, primary + 1 replica) shows CPU at 38% and memory at 61% — nothing alarming. Cloud Monitoring `redis.googleapis.com/stats/connected_clients` is flat, but `redis.googleapis.com/replication/role` flaps and `redis.googleapis.com/stats/cpu_utilization_main_thread` spikes to 100% for ~2s every 4 minutes. The Redis log (via Memorystore logs) shows a repeating cycle: `Client id=88123 addr=10.4.0.7:41202 name= age=212 flags=S ... scheduled to be closed ASAP for overcoming of output buffer limits.` → `Replica 10.4.0.7:6379 asks for synchronization` → `Partial resynchronization not accepted: Replication ID mismatch` → `Starting BGSAVE for SYNC with target: disk` → `Background saving started by pid 4471`. A new nightly-turned-hourly batch job (Dataflow, 400 workers) bulk-writes 1.8GB/min of refreshed user features via pipelined SET with 6h TTL. The replica's client-output-buffer-limit is the default `replica 256mb 64mb 60`; the write burst makes the replication stream outrun the replica link for >60s while the buffer sits above 64mb, so the master kills the replica connection, forcing a full resync (BGSAVE + fork). With a 9.7GB dataset, fork() with transparent huge pages and 4KB page-table copying blocks the main thread for 1.9s (`latest_fork_usec:1912344`), and copy-on-write amplifies memory by ~18% during the burst. Every cycle freezes all 120 pods' reads for ~2s; the replica never catches up so HA failover protection is effectively off (RPO unbounded) — a primary crash during this window would lose up to 9 minutes of writes. Business impact: 0.9% of ranking requests fall back to non-personalized results, ~4.1% lower click-through for those requests, and the HA guarantee is silently void.",
+          "exercise": "1. Confirm the loop: On the Memorystore instance run `INFO replication` and `INFO stats` — look for `sync_full` climbing (e.g. 37 in 3h; should be ~0), `sync_partial_err` growing, and `latest_fork_usec` > 1,000,000. `INFO clients` shows `client_recent_max_output_buffer`. Correlate the 4-minute CPU spikes in Cloud Monitoring with the Dataflow job's write-rate chart and with the `scheduled to be closed ASAP for overcoming of output buffer limits` log lines.\n2. Rule out alternatives: Network (replica ping RTT < 1ms, no packet loss), maxmemory eviction (`evicted_keys`=0), slow commands (`SLOWLOG GET 20` shows only the fork stall, not KEYS/SMEMBERS), and client-side pool exhaustion (go-redis `PoolStats().Timeouts`=0, so the i/o timeout is the server freezing, not the pool). A failover would show `role` change and a primary IP change — here the primary stays the same, only the replica reconnects.\n3. Root cause: write rate (1.8GB/min = 30MB/s) exceeds the replica's apply/network throughput for sustained periods, replication backlog + output buffer for the replica overflow the soft limit (64mb for 60s), connection is dropped, `repl-backlog-size` (default 1mb on Memorystore) is too small for a partial resync, so every reconnect is a FULL resync with a 1.9s fork stall on a 9.7GB dataset.\n4. Mitigate now: Throttle the Dataflow job (cap at 8MB/s via a RateLimiter on the writer DoFn, or lower workers 400→120) — resync loop should stop within one cycle. Raise `repl-backlog-size` to 256mb and `client-output-buffer-limit replica 1gb 512mb 120` through Memorystore redis-configs (`gcloud redis instances update ranking-features --update-redis-config=repl-backlog-size=268435456`). Check that Memorystore allows the parameter in your tier; if not, resize to a larger tier.\n5. Fix properly: (a) Replace the SET-per-key bulk load with a staged load into a new keyspace/instance and atomic cutover, or shard features across 3 instances so each fork touches ~3GB. (b) Enable `activedefrag` off / THP disabled where possible and keep dataset per node < 8GB to keep fork < 300ms. (c) Add client-side hedged reads to the replica-free path and a 50ms context deadline with fallback to cached features instead of the 2s default. (d) Add alerts: rate(sync_full) > 0 for 10m → P2, `latest_fork_usec` > 500000 → P3, and replica `master_link_status` != up for >60s → P1.\n6. Validate: In staging replay the Dataflow load at 30MB/s with the old config and confirm `sync_full` increments; apply the new throttle + buffer settings and confirm `sync_full` stays at 0 for 2h while p99 stays < 40ms. Run a chaos failover (`gcloud redis instances failover --data-protection-mode=limited-data-loss`) mid-burst and confirm the reported data loss is < 1s of writes.",
+          "tags": [
+            "gcp",
+            "memorystore",
+            "redis",
+            "replication",
+            "fork-latency",
+            "output-buffer",
+            "go",
+            "go-redis",
+            "gke",
+            "feature-store",
+            "ml-serving",
+            "ha"
+          ],
+          "added": "2026-12-23"
         }
       ]
     },

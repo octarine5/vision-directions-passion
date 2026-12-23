@@ -2,7 +2,7 @@
   "metadata": {
     "category": "notifications",
     "display_name": "Trigger Notifications",
-    "last_updated": "2026-12-22"
+    "last_updated": "2026-12-23"
   },
   "entries": [
     {
@@ -2525,6 +2525,18 @@
       ],
       "items_added": [
         "MongoDB Atlas Change Stream ChangeStreamHistoryLost — Go 1.22 Embedding Refresher Resumes From Stale Token After 3h Pod Crash-Loop, Oplog Window Shrinks to 41 Minutes During Bulk Backfill, Azure AKS Personalization Index Serves 3-Hour-Old User Vectors and CTR Drops 9.4% (production-drills, Hotfix Drills — ML Serving)"
+      ]
+    },
+    {
+      "timestamp": "2026-12-23T16:10:00Z",
+      "type": "drill",
+      "title": "Daily drill: Memorystore Redis replica resync loop",
+      "summary": "Added a Hard Database drill: a bulk feature-write burst trips the Redis replica output buffer limit on GCP Memorystore, forcing repeated full resyncs with 1.9s fork stalls that push Go ranking-service p99 to 2.4s.",
+      "tasks": [
+        "drill"
+      ],
+      "items_added": [
+        "GCP Memorystore Redis 7.0 Replica Resync Loop — client-output-buffer-limit replica 256mb 64mb 60 Trips During 1.8GB/min Feature-Write Burst, Master fork() Latency Spikes to 1.9s Every 4 Minutes, Go 1.22 Ranking Service p99 Jumps 18ms → 2.4s via 'i/o timeout' on GET (production-drills, Hotfix Drills — Database & Storage)"
       ]
     }
   ]
