@@ -3,7 +3,7 @@
     "category": "production-drills",
     "display_name": "Production Drills",
     "layout": "drills",
-    "last_updated": "2026-12-23"
+    "last_updated": "2026-12-24"
   },
   "sections": [
     {
@@ -3797,6 +3797,28 @@
             "aws"
           ],
           "added": "2026-12-14"
+        },
+        {
+          "drill": "AWS SageMaker Multi-Variant Endpoint Canary Validation — Embedding Model v7 Passes Latency/Error SLOs at 10% Traffic but Recall@10 Silently Drops 0.912 → 0.846, Rust Retrieval Gateway Has No Quality SLI, Regression Caught After 31 Hours by Support Tickets",
+          "layer": "ML Serving (AWS SageMaker production variants / Rust 1.79 axum retrieval gateway / OpenSearch k-NN / Kinesis)",
+          "difficulty": "Hard",
+          "scenario": "At 09:14 UTC Tuesday, the search-platform team shifts 10% of traffic on SageMaker endpoint `product-embed-prod` (us-east-1, ml.g5.2xlarge x6) to a new ProductionVariant `embed-v7` (a distilled 384-dim model replacing v6's 768-dim) via UpdateEndpointWeightsAndCapacities (VariantWeights 0.9 / 0.1). The Rust 1.79 axum gateway `retrieval-gw` embeds the query through the endpoint, runs a k-NN query against OpenSearch 2.13, and returns top-10 products.\n\nThe canary dashboard is green for 6 hours:\n  AWS/SageMaker ModelLatency p99: v6 41ms, v7 29ms\n  Invocation5XXErrors: 0 on both variants\n  retrieval-gw http_request_duration_seconds p99: 118ms -> 109ms\n  CPUUtilization / GPUMemoryUtilization within 8% of v6\nBecause every SLI is green and latency improved, the weight is promoted to 100% at 15:20 UTC via the CD pipeline's auto-promote gate (`gate: p99_latency_ms < baseline*1.1 AND error_rate < 0.1%`).\n\nWhat nobody checked: the OpenSearch index `products-v6` still holds 768-dim vectors from v6, while v7 emits 384-dim. The gateway pads 384->768 with zeros to satisfy the index mapping (`knn_vector dimension: 768`) — a shim added 'temporarily' during integration testing. Padded vectors retrieve plausible but wrong neighbors. Over the following 31 hours the following are observed:\n  Offline eval replay (nightly, not gating): Recall@10 0.912 -> 0.846 (-7.2%), NDCG@10 0.71 -> 0.62\n  Online: search click-through 11.8% -> 10.1%, zero-result rate unchanged at 0.4%, add-to-cart per search -6.3%\n  Support tickets mentioning 'irrelevant search results': 4/day -> 57/day by hour 28\nNo alert fires. An analyst notices the CTR dip in a weekly business review dashboard at 16:40 UTC Wednesday-next-day (T+31h). Estimated revenue impact: ~$212K from reduced conversion.",
+          "exercise": "1. Triage — separate 'is the system up' from 'is the system right': confirm infra SLIs are healthy (`aws cloudwatch get-metric-statistics --namespace AWS/SageMaker --metric-name ModelLatency --dimensions Name=VariantName,Value=embed-v7`), then check quality signals: CTR by variant via `aws sagemaker describe-endpoint` timestamps joined with the Kinesis click-stream (Athena query grouped by `variant_name` from the `X-Amzn-Invoked-Production-Variant` response header logged by the gateway). Observe CTR 11.8% (v6) vs 10.1% (v7) in the 10% window already visible at 09:14-15:20 — the signal existed but nothing consumed it.\n2. Mitigate immediately: `aws sagemaker update-endpoint-weights-and-capacities --endpoint-name product-embed-prod --desired-weights-and-capacities VariantName=embed-v6,DesiredWeight=1 VariantName=embed-v7,DesiredWeight=0`. Verify with a 500-query golden set that Recall@10 returns to >= 0.91 within 5 minutes; no re-index needed because the index is still v6-dimensional.\n3. Root cause: the promotion gate measured only serving health (latency, 5xx), not output quality. The zero-pad shim made the dimension mismatch invisible: OpenSearch accepted the 768-dim vectors, so no error was raised. The failure mode is 'correct-looking wrong answers' — the hardest class of ML regression because every infrastructure SLI improves (smaller model = faster) while the product degrades.\n4. Fix the validation layer: (a) Add a quality SLI to the gateway — shadow-score 1% of production queries against a held-out judged set and emit `retrieval_recall_at_10{variant}` as a Prometheus gauge; SLO: recall >= 0.95 x baseline over 30 min. (b) Make the auto-promote gate require `recall_at_10_ratio >= 0.98 AND ctr_ratio >= 0.97` with statistical significance (two-proportion z-test, n >= 20K impressions per arm) before weight can exceed 10%. (c) Replace the zero-pad shim with a hard failure: gateway asserts `len(embedding) == index_dimension` at startup and per-request, returning 500 + `embedding_dim_mismatch_total` counter.\n5. Validate: in staging, deploy v7 against the v6 index; confirm the dimension assertion fails closed (readiness probe red, deploy blocked). Then build the v7 index (`products-v7`, 384-dim) with dual-write, run the offline replay, and require Recall@10 >= 0.90 before a re-attempted canary. Run the canary at 10% for 24h and confirm the gate holds until recall/CTR evidence accumulates.\n6. Prevent: (a) Model-version and index-version must be coupled in one release manifest (`embedding_model: v7, index: products-v7`) — CD refuses to deploy one without the other. (b) Alert on CTR/conversion deltas between variants at 2 hours, not at the weekly review: burn-rate style alert on `ctr{variant=canary} / ctr{variant=control} < 0.95` for 60 min -> page. (c) Treat nightly offline eval as a blocking gate rather than an informational report. (d) Postmortem metric: time-to-detect quality regressions (here 31h) with a target of < 2h; track it as a team SLO.",
+          "tags": [
+            "aws",
+            "sagemaker",
+            "canary",
+            "model-validation",
+            "embeddings",
+            "recall",
+            "quality-sli",
+            "rust",
+            "opensearch",
+            "ml-serving",
+            "metrics",
+            "silent-failure"
+          ],
+          "added": "2026-12-24"
         }
       ]
     }

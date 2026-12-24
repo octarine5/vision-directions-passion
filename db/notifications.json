@@ -2,7 +2,7 @@
   "metadata": {
     "category": "notifications",
     "display_name": "Trigger Notifications",
-    "last_updated": "2026-12-23"
+    "last_updated": "2026-12-24"
   },
   "entries": [
     {
@@ -2537,6 +2537,18 @@
       ],
       "items_added": [
         "GCP Memorystore Redis 7.0 Replica Resync Loop — client-output-buffer-limit replica 256mb 64mb 60 Trips During 1.8GB/min Feature-Write Burst, Master fork() Latency Spikes to 1.9s Every 4 Minutes, Go 1.22 Ranking Service p99 Jumps 18ms → 2.4s via 'i/o timeout' on GET (production-drills, Hotfix Drills — Database & Storage)"
+      ]
+    },
+    {
+      "timestamp": "2026-12-24T16:10:00Z",
+      "type": "drill",
+      "title": "Daily drill: SageMaker canary quality regression",
+      "summary": "Added a Hard ML Serving metrics drill: an embedding model canary passes latency/error gates but Recall@10 silently drops 0.912 → 0.846 because of a zero-pad dimension shim, caught only after 31 hours.",
+      "tasks": [
+        "drill"
+      ],
+      "items_added": [
+        "AWS SageMaker Multi-Variant Endpoint Canary Validation — Embedding Model v7 Passes Latency/Error SLOs at 10% Traffic but Recall@10 Silently Drops 0.912 → 0.846, Rust Retrieval Gateway Has No Quality SLI, Regression Caught After 31 Hours by Support Tickets (production-drills, Metrics Drills — System Behavior Validation)"
       ]
     }
   ]
