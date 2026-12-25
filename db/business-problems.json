@@ -11,7 +11,7 @@
       "TAM",
       "Tags"
     ],
-    "last_updated": "2026-12-18"
+    "last_updated": "2026-12-25"
   },
   "sections": [
     {
@@ -1738,6 +1738,28 @@
             "ml"
           ],
           "added": "2026-12-11"
+        },
+        {
+          "problem": "AI acqui-hire and licensing deals now face mandatory antitrust review — DOJ/FTC statement (Dec 17, 2026) ends the 'reverse acquihire' shortcut for talent and IP absorption",
+          "enterprise": "DOJ and FTC joint position on AI 'reverse acquihires'; affects Big Tech talent-plus-license structures (e.g., NVIDIA–Groq-style licensing deals) and startups planning exits via team absorption",
+          "market_fit": "Regulators said on Dec 17, 2026 that acqui-hire and licensing structures must undergo review like acquisitions. This raises the cost and timeline of exits for AI infra startups, pushes acquirers toward full M&A or minority stakes, and may favor well-capitalised independents. Serving and platform teams relying on small vendors should weigh vendor-continuity risk. Source: secondary reporting aggregated via Dealroom; details of the filing not independently verified.",
+          "tam": "$10B",
+          "tags": [
+            "biz",
+            "regulation"
+          ],
+          "added": "2026-12-25"
+        },
+        {
+          "problem": "Sovereign AI consolidation — Cohere completes business combination with Aleph Alpha (Dec 23, 2026), pairing enterprise LLM platform with European sovereign-AI footprint",
+          "enterprise": "Cohere + Aleph Alpha; competing: Mistral, SAP/Sovereign cloud offerings, OpenAI for Countries",
+          "market_fit": "The deal closed Dec 23, 2026 after regulatory approvals. It signals that regional sovereign-AI vendors are consolidating into scaled enterprise model platforms rather than staying standalone, with data-residency and on-prem deployment as the differentiator. For serving teams: expect more demand for air-gapped and regionally pinned inference stacks. Based on a single news report; deal terms not confirmed.",
+          "tam": "$25B",
+          "tags": [
+            "biz",
+            "sovereign-ai"
+          ],
+          "added": "2026-12-25"
         }
       ]
     }

@@ -3,7 +3,7 @@
     "category": "production-drills",
     "display_name": "Production Drills",
     "layout": "drills",
-    "last_updated": "2026-12-24"
+    "last_updated": "2026-12-25"
   },
   "sections": [
     {
@@ -3216,6 +3216,27 @@
             "data-corruption"
           ],
           "added": "2026-12-16"
+        },
+        {
+          "drill": "GCP GKE Kafka Consumer Group Rebalance Storm — Go 1.23 sarama Consumers Exceed max.poll Interval During Cloud SQL Failover, 480K-Message Lag and Duplicate Charges",
+          "layer": "Distributed Systems (GCP GKE 1.30 / Go 1.23 sarama 1.43 consumers / Kafka 3.7 on Confluent Cloud / Cloud SQL Postgres 15)",
+          "difficulty": "Hard",
+          "scenario": "At 02:41 UTC, Cloud SQL Postgres `billing-pg-prod` (us-central1) begins a regional HA failover (~74s of write unavailability). The Go 1.23 service `invoice-writer` (24 pods on GKE 1.30, consumer group `invoice-writer-v3`, topic `billing.events`, 48 partitions) handles each message by writing to Postgres with a 90s statement timeout, then committing the offset after the DB write succeeds.\n\nWhile the DB is unavailable, handlers block. sarama's `Consumer.Group.Session.Timeout` is 30s and `Consumer.Group.Rebalance.Timeout` is 60s; the heartbeat runs in a separate goroutine so sessions survive, but the app also calls `session.MarkMessage` only after the write, and a custom wrapper stops calling `Consume` loop iterations while blocked. After 60s the coordinator evicts 17 of 24 members:\n  [Consumer clientID=invoice-writer-7f9c] kafka: error while consuming billing.events/12: kafka server: The provided member is not known in the current generation (REBALANCE_IN_PROGRESS)\n  kafka.server:type=GroupMetadataManager NumGroups=1 rebalance rate: 11/min (baseline 0.2/min)\n  kafka_consumergroup_lag{group=\"invoice-writer-v3\"}: 0 -> 482,310 in 9 min\n\nThe DB returns at 02:43, but the rebalance storm continues: each rejoin triggers a new eager rebalance (RangeBalanceStrategy, stop-the-world), pods are slow to rejoin because in-flight handlers must finish first, and GKE's liveness probe (`/healthz` fails when no message processed for 45s) restarts 9 pods, each restart triggering another rebalance. Lag peaks at 482K at 02:52 and the group is not stable until 03:34.\n\nWorse, after each rebalance partitions are re-delivered from the last committed offset. Because offsets are committed only after the write and the insert is `INSERT INTO invoices (...)` without an idempotency key, 3,118 invoices are written twice; 1,940 customers are charged twice by the downstream payment-capture consumer. Support receives 212 tickets by 08:00.",
+          "exercise": "1. Reproduce: Run a 3-broker Kafka (docker compose) with a 12-partition topic and 6 Go sarama consumers using eager Range strategy and a handler that sleeps 90s on a toggle. Pause Postgres for 75s and observe rebalance rate and lag with `kafka-consumer-groups.sh --describe`.\n2. Diagnose: Correlate `GroupMetadataManager` rebalance rate, consumer lag per partition, GKE pod restart events (`kubectl get events --field-selector reason=Unhealthy`) and Cloud SQL failover timestamps. Identify the feedback loop: slow handler -> rebalance -> liveness restart -> rebalance. Query `SELECT invoice_ref, count(*) FROM invoices GROUP BY 1 HAVING count(*)>1` to scope duplicates.\n3. Fix (immediate): Stop liveness restarts (patch probe to check process only, not message throughput), scale to a stable replica count, dedupe invoices via the unique-ref key, and issue refunds for the 1,940 double charges. Switch to `sarama.BalanceStrategySticky` / cooperative-sticky and `group.instance.id` (static membership) so a pod restart within `session.timeout.ms` does not trigger a rebalance.\n4. Fix (durable): Add `UNIQUE (invoice_ref)` with `INSERT ... ON CONFLICT DO NOTHING`; wrap DB calls in a context with a 10s deadline plus circuit breaker, and `Pause()` partitions instead of blocking the consume loop; tune `max.poll.interval` equivalents and heartbeat.\n5. Validate: Re-run the failover test in staging (`gcloud sql instances failover billing-pg-stage`) and confirm rebalance rate < 1/min, zero duplicate rows, and lag recovering within 2x outage duration.\n6. Prevent: Alert on rebalance rate > 2/min for 5 min; make liveness independent of throughput (use a separate readiness/lag SLI); require idempotency keys for all financial consumers; run quarterly DB-failover game days; write a postmortem with an exactly-once-effect checklist.",
+          "tags": [
+            "gcp",
+            "gke",
+            "kafka",
+            "go",
+            "sarama",
+            "rebalance",
+            "cloud-sql",
+            "idempotency",
+            "consumer-lag",
+            "distributed",
+            "hotfix"
+          ],
+          "added": "2026-12-25"
         }
       ]
     },

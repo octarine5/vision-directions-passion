@@ -2,7 +2,7 @@
   "metadata": {
     "category": "notifications",
     "display_name": "Trigger Notifications",
-    "last_updated": "2026-12-24"
+    "last_updated": "2026-12-25"
   },
   "entries": [
     {
@@ -2549,6 +2549,21 @@
       ],
       "items_added": [
         "AWS SageMaker Multi-Variant Endpoint Canary Validation — Embedding Model v7 Passes Latency/Error SLOs at 10% Traffic but Recall@10 Silently Drops 0.912 → 0.846, Rust Retrieval Gateway Has No Quality SLI, Regression Caught After 31 Hours by Support Tickets (production-drills, Metrics Drills — System Behavior Validation)"
+      ]
+    },
+    {
+      "timestamp": "2026-12-25T16:10:00Z",
+      "type": "market-scan",
+      "title": "Friday update: Kafka rebalance storm drill + market scan",
+      "summary": "Added a Hard distributed-systems hotfix drill (Kafka consumer rebalance storm during Cloud SQL failover) and 2 business-problem signals (AI reverse-acquihire antitrust review; Cohere–Aleph Alpha close). Holiday week: few funding signals found; watchlist unchanged.",
+      "tasks": [
+        "drill",
+        "market-scan"
+      ],
+      "items_added": [
+        "GCP GKE Kafka Consumer Group Rebalance Storm — Go 1.23 sarama Consumers Exceed max.poll Interval During Cloud SQL Failover, 480K-Message Lag and Duplicate Charges",
+        "AI acqui-hire and licensing deals now face mandatory antitrust review",
+        "Sovereign AI consolidation — Cohere completes business combination with Aleph Alpha"
       ]
     }
   ]
