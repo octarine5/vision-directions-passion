@@ -2,7 +2,7 @@
   "metadata": {
     "category": "notifications",
     "display_name": "Trigger Notifications",
-    "last_updated": "2026-12-25"
+    "last_updated": "2026-12-28"
   },
   "entries": [
     {
@@ -2564,6 +2564,18 @@
         "GCP GKE Kafka Consumer Group Rebalance Storm — Go 1.23 sarama Consumers Exceed max.poll Interval During Cloud SQL Failover, 480K-Message Lag and Duplicate Charges",
         "AI acqui-hire and licensing deals now face mandatory antitrust review",
         "Sovereign AI consolidation — Cohere completes business combination with Aleph Alpha"
+      ]
+    },
+    {
+      "timestamp": "2026-12-28T16:10:00Z",
+      "type": "knowledge-base",
+      "title": "Monday update: MySQL metadata-lock drill (KB refresh skipped)",
+      "summary": "Added a Hard database hotfix drill (gh-ost cutover blocked by idle transaction MDL pile-up). Knowledge-base refresh added nothing: searches returned no verifiable new December content and WebFetch could not reach infoq.com or databricks.com.",
+      "tasks": [
+        "drill"
+      ],
+      "items_added": [
+        "GCP Cloud SQL MySQL 8.0 gh-ost Cutover Metadata Lock Pile-Up — Idle-in-Transaction HikariCP Connection Blocks RENAME TABLE, 1,024 Threads Stuck in 'Waiting for table metadata lock', Java 21 Order Service Fully Down for 6 Minutes"
       ]
     }
   ]

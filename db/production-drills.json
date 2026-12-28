@@ -3,7 +3,7 @@
     "category": "production-drills",
     "display_name": "Production Drills",
     "layout": "drills",
-    "last_updated": "2026-12-25"
+    "last_updated": "2026-12-28"
   },
   "sections": [
     {
@@ -682,6 +682,24 @@
             "ha"
           ],
           "added": "2026-12-23"
+        },
+        {
+          "drill": "GCP Cloud SQL MySQL 8.0 gh-ost Cutover Metadata Lock Pile-Up — Idle-in-Transaction HikariCP Connection Blocks RENAME TABLE, 1,024 Threads Stuck in 'Waiting for table metadata lock', Java 21 Order Service Fully Down for 6 Minutes",
+          "layer": "Database (GCP Cloud SQL MySQL 8.0 / gh-ost 1.1.6 / Java 21 / HikariCP 5.1 / GKE)",
+          "difficulty": "Hard",
+          "scenario": "At 02:18:40 UTC an online schema migration (gh-ost 1.1.6, adding column `fulfillment_region` to `orders`, 412M rows) reaches cutover. Within 20 seconds Datadog fires 'mysql.performance.threads_running = 1,024 (baseline 38)' and 'order-svc p99 = 30,000ms (HikariCP connectionTimeout)'. Order service logs: 'HikariPool-1 - Connection is not available, request timed out after 30000ms (total=200, active=200, idle=0, waiting=611)'. `SHOW PROCESSLIST` shows 1,019 threads in state 'Waiting for table metadata lock' on `orders`, including gh-ost's `RENAME TABLE orders TO _orders_del, _orders_gho TO orders`. performance_schema.metadata_locks shows the blocker: one session (thread 88213, user=reporting_ro_batch, 'Sleep', time=2,741s) holding a SHARED_READ lock on `orders` from an open transaction. A nightly Java export job opened a transaction with `setAutoCommit(false)`, ran one SELECT, then stalled on a slow GCS upload without committing; HikariCP leakDetectionThreshold was 0. Because MySQL queues all later DML behind the pending exclusive MDL request of RENAME, every new SELECT/INSERT on `orders` blocks too — a full outage from a single idle session. gh-ost's cut-over-lock-timeout-seconds=3 keeps retrying and re-queuing, extending the pile-up. Revenue impact ≈ $41K/min of blocked checkout.",
+          "exercise": "1. Diagnose: `SELECT * FROM performance_schema.metadata_locks WHERE OBJECT_NAME='orders'` joined to `performance_schema.threads` to find the GRANTED SHARED_READ holder vs PENDING EXCLUSIVE requester; confirm blocker via `sys.schema_table_lock_waits`. Note the blocker is Sleep with trx_started 46 minutes ago in information_schema.innodb_trx.\n2. Immediate mitigation: Abort gh-ost cutover (touch the panic file / `echo panic | nc -U /tmp/gh-ost.sock`) so the pending RENAME is dequeued and queued DML drains within seconds; then `CALL mysql.rds_kill`-equivalent `KILL 88213` on the stale session. Verify threads_running returns to <50 and HikariCP waiting=0.\n3. Root cause: long-lived idle transaction + MDL queue semantics (pending exclusive request blocks all new readers). gh-ost retries made it worse; the export job lacked statement/transaction timeouts.\n4. Fix: set `idle_transaction`-style guards — `SET GLOBAL wait_timeout=600`, `lock_wait_timeout=10` for app users, and in HikariCP set `leakDetectionThreshold=30000`, `maxLifetime<wait_timeout`; export job: use autocommit or commit right after SELECT and stream to GCS outside the transaction; run reporting on a read replica.\n5. Re-run migration safely: pre-flight query `SELECT * FROM information_schema.innodb_trx WHERE trx_started < NOW() - INTERVAL 30 SECOND` and abort cutover if any rows; use gh-ost `--cut-over=two-step` with `--cut-over-lock-timeout-seconds=2` and `--max-lag-millis`.\n6. Validate: staging test that holds an open transaction while running a gh-ost cutover under 2K QPS sysbench load; assert outage <3s and cutover aborts cleanly.\n7. Prevent: alert on `innodb_trx` age >60s and on MDL waiters >20; add migration runbook gate; enforce transaction timeouts via a ProxySQL rule killing idle-in-trx sessions >120s.",
+          "tags": [
+            "mysql",
+            "gh-ost",
+            "metadata-lock",
+            "schema-migration",
+            "hikaricp",
+            "gcp",
+            "cloud-sql",
+            "java"
+          ],
+          "added": "2026-12-28"
         }
       ]
     },
