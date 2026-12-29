@@ -3,7 +3,7 @@
     "category": "production-drills",
     "display_name": "Production Drills",
     "layout": "drills",
-    "last_updated": "2026-12-28"
+    "last_updated": "2026-12-29"
   },
   "sections": [
     {
@@ -3388,6 +3388,26 @@
             "burn-rate"
           ],
           "added": "2026-12-15"
+        },
+        {
+          "drill": "GCP Vertex AI Endpoint Autoscaler Saturation — Python 3.11 Triton 24.05 Fraud-Scoring SLO Burn Rate Pages at 14.4× on 5m/1h Windows but Error Budget Math Ignores Shed-Load 429s, True Availability 97.9% vs Reported 99.93%, 41% of 30-Day Budget Burned in 3h 20min",
+          "layer": "Metrics / ML Serving (GCP Vertex AI Online Prediction / Triton 24.05 / Python 3.11 / Cloud Monitoring MQL / Prometheus / us-central1)",
+          "difficulty": "Hard",
+          "scenario": "`fraud-score-v7` runs on a Vertex AI endpoint (us-central1, n1-standard-16 + 2×T4, min 6 / max 24 replicas) fronted by a Python 3.11 FastAPI gateway. SLO: 99.9% availability over 30 days (budget = 43.2 min of full outage, or 0.1% of requests). At 02:10 UTC a partner batch job triples traffic (1,850 → 5,600 RPS). Vertex autoscaling (target CPU 60%, GPU duty cycle 70%) needs ~6 min to add replicas because of 4-min Triton model-load plus T4 quota in us-central1-a (`QUOTA_EXCEEDED: NVIDIA_T4_GPUS limit 48`). The gateway protects the endpoint with a concurrency limiter that returns HTTP 429 `{\"error\":\"load_shed\"}` once in-flight > 400. The SLI in Cloud Monitoring MQL is `good = count(response_code < 500)`, `total = count(all)`, so 429s count as GOOD. Dashboard shows 99.93% availability and the 14.4× burn-rate alert (5m & 1h windows) stays silent, while merchants see 2.1% of authorizations falling through to the rules-only fallback (fraud loss +$187K estimated over 3h 20min) and the partner files a Sev-2 ticket at 05:31. Recomputing with 429s as bad: availability 97.9%, 21× burn over the window, 41% of the 30-day budget consumed. A second, quieter defect: the gateway's `request_duration` histogram uses buckets le=0.1,0.25,0.5,1,+Inf while the latency SLO is 150 ms p99, so the SLO threshold falls between buckets and `histogram_quantile` interpolation reports p99=118 ms when true p99 is 410 ms.",
+          "exercise": "1. Reproduce the discrepancy: in Cloud Monitoring run MQL `fetch prometheus_target | metric 'gateway_requests_total' | group_by [response_code], sum(val())` for 02:10-05:30 UTC. Confirm 429 ≈ 2.1% of volume, 5xx ≈ 0.07%. Note that Vertex's own `aiplatform.googleapis.com/prediction/online/error_count` is ~0 because shed requests never reach the endpoint — the gateway is the only place the loss is visible.\n2. Root cause A (SLI definition): load shedding is a user-visible failure. Any response that does not deliver the contracted result (429 load_shed, 503, timeouts, fallback-served degraded results) must be in the numerator of 'bad'. Only client-caused 4xx (400/401/403/404) are excluded. Redefine: `good = status<500 AND status!=429 AND latency<=150ms`; `total = all minus client-caused 4xx`. Also emit `fallback_served_total` and track a separate 'quality SLI' (share of decisions made by the model rather than rules).\n3. Root cause B (histogram buckets): add explicit buckets at the SLO threshold (…, 0.1, 0.15, 0.2, 0.3, 0.5, 1). Compute the latency SLI as `rate(bucket{le=\"0.15\"})/rate(count)` — a ratio on an exact bucket boundary — never from interpolated quantiles. Backfill: recompute from Triton's own `nv_inference_request_duration_us` summary to get the true p99=410 ms for the incident window.\n4. Reconstruct budget: bad requests ≈ 5,600 RPS × 12,000 s × 0.021 ≈ 1.41M against ~3.44B projected monthly requests = 0.041% → 41% of the 0.1% budget. Report it to the SLO owner and trigger the error-budget policy (feature freeze on fraud-score changes except reliability work until budget recovers above 25%).\n5. Alerting: keep multi-window burn rates (14.4× 5m/1h page, 6× 30m/6h page, 1× 6h/3d ticket) but add a saturation-based leading alert: `in_flight/limit > 0.8 for 2m` and `shed_rate > 0.1% for 2m` → page. Burn-rate alerts are lagging; saturation alerts catch the autoscaler gap earlier.\n6. Capacity fix: pre-scale before known batch windows (scheduled `min_replica_count` bump via Cloud Scheduler + Vertex API), request T4 quota headroom (≥ 1.5× peak), cut cold start by baking the model into the Triton image/using a warm pool, and set autoscaling on gateway in-flight concurrency (custom metric) not CPU.\n7. Validate: replay the 02:10 traffic shape with k6 ramp 1,850→5,600 RPS in 60 s in staging; assert shed rate < 0.1%, p99 < 150 ms, and that the new SLI dashboard and burn-rate alert fire within 5 minutes when shedding is injected.\n8. Prevent: (a) SLI review checklist — every SLI must count what the user experiences, including self-inflicted rejections; (b) CI check that histogram buckets include each SLO threshold; (c) synthetic canary hitting the gateway at 20 RPS from outside the VPC, measuring end-to-end success; (d) quarterly 'SLI honesty' audit comparing SLI-reported availability to partner-reported failures.",
+          "tags": [
+            "gcp",
+            "vertex-ai",
+            "triton",
+            "slo",
+            "burn-rate",
+            "load-shedding",
+            "histogram-buckets",
+            "autoscaling",
+            "sli",
+            "ml-serving"
+          ],
+          "added": "2026-12-29"
         }
       ]
     },

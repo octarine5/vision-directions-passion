@@ -2,7 +2,7 @@
   "metadata": {
     "category": "notifications",
     "display_name": "Trigger Notifications",
-    "last_updated": "2026-12-28"
+    "last_updated": "2026-12-29"
   },
   "entries": [
     {
@@ -2576,6 +2576,18 @@
       ],
       "items_added": [
         "GCP Cloud SQL MySQL 8.0 gh-ost Cutover Metadata Lock Pile-Up — Idle-in-Transaction HikariCP Connection Blocks RENAME TABLE, 1,024 Threads Stuck in 'Waiting for table metadata lock', Java 21 Order Service Fully Down for 6 Minutes"
+      ]
+    },
+    {
+      "timestamp": "2026-12-29T16:10:00Z",
+      "type": "drill",
+      "title": "Daily drill: Vertex AI SLO burn rate blind to load-shed 429s",
+      "summary": "Added a Hard metrics drill (ML serving): Vertex AI/Triton fraud-scoring endpoint where load-shed 429s counted as good and histogram buckets missed the 150ms SLO, hiding 41% budget burn.",
+      "tasks": [
+        "drill"
+      ],
+      "items_added": [
+        "GCP Vertex AI Endpoint Autoscaler Saturation — Python 3.11 Triton 24.05 Fraud-Scoring SLO Burn Rate Pages at 14.4× on 5m/1h Windows but Error Budget Math Ignores Shed-Load 429s, True Availability 97.9% vs Reported 99.93%, 41% of 30-Day Budget Burned in 3h 20min"
       ]
     }
   ]
