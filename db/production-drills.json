@@ -3,7 +3,7 @@
     "category": "production-drills",
     "display_name": "Production Drills",
     "layout": "drills",
-    "last_updated": "2026-12-29"
+    "last_updated": "2026-12-30"
   },
   "sections": [
     {
@@ -1107,6 +1107,28 @@
             "cloud-load-balancer"
           ],
           "added": "2026-12-10"
+        },
+        {
+          "drill": "HashiCorp Nomad 1.8 Raft Snapshot Disk Full on Servers — Go Batch Re-Embedding Fleet Floods Allocation Updates, Leader Loses Quorum and 3,400 Inference Allocs Stop Rescheduling for 27 Minutes",
+          "layer": "Infrastructure (AWS EC2 / HashiCorp Nomad 1.8.2 + Consul 1.18 / Go 1.22 batch workers / Triton inference on g5 nodes)",
+          "difficulty": "Hard",
+          "scenario": "At 02:10 UTC Tuesday a Go 1.22 service `reembed-orchestrator` begins a nightly re-embedding backfill. Instead of a single parameterized batch job it registers 9,800 individual `nomad job run` calls in 40 minutes (`type=batch`, `reschedule { unlimited = true, delay = \"5s\" }`), each allocation writing status updates every 2s. The 3-node Nomad server cluster (m6i.xlarge, 100 GB gp3 root, us-east-1) fronts 410 client nodes serving `ml-inference-prod` Triton allocations.\n\nSymptoms:\n  02:51 nomad.raft.fsm.apply p99 rises 4ms -> 1.9s; nomad.raft.commitTime p99 6.2s\n  02:58 server logs: `[ERROR] raft: failed to take snapshot: error=\"write /var/nomad/server/raft/snapshots/tmp-…: no space left on device\"`\n  03:02 `[WARN] raft: heartbeat timeout reached, starting election` x14 in 4 min; leader flaps nomad-srv-2 -> nomad-srv-1 -> none\n  03:04 `Error querying jobs: Unexpected response code: 500 (No cluster leader)`\n  Raft log dir: 71 GB (raft.db BoltDB 58 GB, never compacted because snapshots fail), /var/nomad/server 96% full\n  GPU nodes keep running existing Triton tasks, but 212 allocs killed by a concurrent spot interruption wave are not rescheduled: 3,400 desired allocs show `pending` in the last-known state\n  Inference capacity falls from 410 to 318 g5.2xlarge-equivalents; p99 at the gateway 180ms -> 2.4s, 5xx 0.3% -> 7.8%\nThe cluster regains a leader at 03:29 only after manual intervention (27 minutes of no scheduling).",
+          "exercise": "1. Triage: `nomad operator raft list-peers` (no leader), `nomad operator autopilot health`, `df -h /var/nomad` on each server, `ls -lh /var/nomad/server/raft/`. Identify that the failure is disk exhaustion from un-snapshotted raft log, not a network partition: election timeouts are a symptom of fsync stalls on a nearly-full volume.\n2. Mitigate: expand EBS online (`aws ec2 modify-volume --volume-id vol-… --size 300`, then `growpart` + `xfs_growfs`) on all three servers one at a time, keeping quorum (2/3). Stop the producer first: scale `reembed-orchestrator` to 0 so apply load drops. Once a leader exists, force a snapshot via `nomad operator snapshot save /tmp/pre.snap` and confirm raft.db shrinks after compaction. Verify the 3,400 pending allocs reschedule: `nomad job status ml-inference-prod` and watch `nomad.nomad.blocked_evals.total_blocked` fall to 0.\n3. Root cause: (a) Producer pattern — 9,800 separate jobs instead of one parameterized/dispatched job multiplies raft writes and eval churn; (b) `reschedule unlimited` with 5s delay on failing batch allocs amplified writes; (c) server volume sized for steady state with no alert on `/var/nomad` free space; (d) snapshots fail silently from a Nomad perspective until raft cannot compact.\n4. Fix: replace per-item jobs with a single `parameterized` batch job and use `nomad job dispatch` (or better, a work queue — SQS — consumed by a fixed worker pool so Nomad sees one job). Set `reschedule { attempts = 3, interval = \"1h\", delay_function = \"exponential\", max_delay = \"10m\" }`. Add raft/FSM tuning: `raft_snapshot_threshold` and `raft_trailing_logs` reviewed, and a producer-side token-bucket limit of 20 job registrations/s via a Nomad ACL policy + API gateway.\n5. Validate: in staging replay 10K job registrations and confirm `nomad.raft.commitTime` p99 < 100ms and disk growth < 1 GB. Chaos-test: fill the server disk to 90% and confirm the alert fires 30 min before exhaustion.\n6. Prevent: alerts on `node_filesystem_avail_bytes{mountpoint=\"/var/nomad\"} / size < 0.25` (warn) and `< 0.10` (page), `nomad.raft.snapshot.create` failures > 0, and `nomad.raft.leader.lastContact` p99 > 200ms. Put server data on a dedicated 300 GB volume. Add an admission quota (`nomad quota`) capping job registrations per namespace. Keep a runbook for out-of-quorum recovery (`peers.json`) and practice it quarterly. Postmortem metric: time from first FSM latency regression (02:51) to page (03:04) should be < 5 min.",
+          "tags": [
+            "nomad",
+            "consul",
+            "aws",
+            "ebs",
+            "raft",
+            "go",
+            "infra",
+            "batch-jobs",
+            "triton",
+            "ml-serving",
+            "quorum-loss",
+            "capacity"
+          ],
+          "added": "2026-12-30"
         }
       ]
     },

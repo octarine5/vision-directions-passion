@@ -2,7 +2,7 @@
   "metadata": {
     "category": "notifications",
     "display_name": "Trigger Notifications",
-    "last_updated": "2026-12-29"
+    "last_updated": "2026-12-30"
   },
   "entries": [
     {
@@ -2588,6 +2588,18 @@
       ],
       "items_added": [
         "GCP Vertex AI Endpoint Autoscaler Saturation — Python 3.11 Triton 24.05 Fraud-Scoring SLO Burn Rate Pages at 14.4× on 5m/1h Windows but Error Budget Math Ignores Shed-Load 429s, True Availability 97.9% vs Reported 99.93%, 41% of 30-Day Budget Burned in 3h 20min"
+      ]
+    },
+    {
+      "timestamp": "2026-12-30T16:06:00Z",
+      "type": "drill",
+      "title": "Daily drill: Nomad 1.8 Raft Snapshot Disk Full — Quorum Loss Halts Inference Rescheduling",
+      "summary": "Added Hard Infrastructure hotfix drill: Go batch re-embedding fleet registers 9,800 Nomad jobs, raft snapshots fail on a full EBS volume, leader lost for 27 minutes and 3,400 inference allocs stop rescheduling; fix covers disk expansion, parameterized jobs, reschedule policy and raft/disk alerts.",
+      "tasks": [
+        "drill"
+      ],
+      "items_added": [
+        "HashiCorp Nomad 1.8 Raft Snapshot Disk Full on Servers — Go Batch Re-Embedding Fleet Floods Allocation Updates, Leader Loses Quorum and 3,400 Inference Allocs Stop Rescheduling for 27 Minutes (production-drills, Hotfix Drills — Infrastructure & Networking)"
       ]
     }
   ]
