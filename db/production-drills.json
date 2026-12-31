@@ -3,7 +3,7 @@
     "category": "production-drills",
     "display_name": "Production Drills",
     "layout": "drills",
-    "last_updated": "2026-12-30"
+    "last_updated": "2026-12-31"
   },
   "sections": [
     {
@@ -2026,6 +2026,27 @@
             "silent-degradation"
           ],
           "added": "2026-12-22"
+        },
+        {
+          "drill": "Azure AKS Java 21 ONNX Runtime JNI Native Memory Leak — Spring Boot Ranking Service OOMKilled (Exit 137) Every 52 Minutes With Healthy 2.1 GB Heap, Per-Request OrtSession Never Closed Leaks 38 MB Off-Heap Each, Rolling Restarts Drop Ranking Availability to 96.4% During Black Friday Ramp",
+          "layer": "ML Serving (Azure AKS 1.29 / Java 21 Spring Boot 3.3 / ONNX Runtime 1.18 Java API / Azure Cache for Redis / MySQL 8.0)",
+          "difficulty": "Hard",
+          "scenario": "At 13:12 UTC on the Friday before a major sale, PagerDuty fires `RankingAvailabilitySLO fast-burn (14.4x)` for `ranker-api` (Java 21, Spring Boot 3.3, 40 pods on AKS 1.29, memory limit 4 GiB, `-Xmx2g`). The service re-ranks 200 candidates per request with an ONNX Runtime 1.18 model (`ranker-v14.onnx`, 310 MB) loaded through the Java API.\n\nSymptoms:\n  kubectl get pods -n ranking: 31 of 40 pods show RESTARTS >= 3 in the last 4h\n  kubectl describe pod ranker-api-6d8f9c7b5-x2k4p: Last State: Terminated, Reason: OOMKilled, Exit Code: 137\n  JVM heap (jvm_memory_used_bytes{area=\"heap\"}): flat at 1.9-2.1 GB, GC pause P99 38ms — healthy\n  container_memory_working_set_bytes: climbs linearly 2.6 GB -> 4.0 GiB over ~52 min, then OOMKill\n  ranker_p99_latency_ms: 84 -> 410 during warm-up after each restart (cold model load 18s, readiness gate passes at 6s)\n  AKS node pressure: kubelet evicting best-effort sidecars on 3 nodes\n\nAvailability dips to 96.4% as pods cycle in waves; the HPA scales out to 60 pods, which only multiplies the restarts. Heap dumps (`jcmd GC.heap_dump`) show nothing suspicious. The team's first hypothesis, a Redis client leak, is ruled out: Lettuce buffers are stable.\n\nDeploy history: v2.31.0 shipped 3 days ago, adding a 'candidate-dependent feature mask' that builds a new `OrtSession` per request when the mask differs from the cached one. About 70% of requests now hit that path. The code allocates `OrtSession.SessionOptions` and `OnnxTensor` inside a try block, but only `OnnxTensor` is closed (try-with-resources); `OrtSession`, `SessionOptions` and `OrtSession.Result` rely on finalizers/Cleaner, which are not triggered because Java heap pressure is low. Each leaked session pins ~38 MB of native arena memory (graph optimization copy plus an intra-op thread pool of 8 threads) in glibc malloc arenas.\n\nA second contributor: glibc `MALLOC_ARENA_MAX` defaults to 8 x cores (64 arenas on the 8-core nodes), so freed native memory is not returned to the OS, fragmenting RSS even for sessions that are closed.",
+          "exercise": "1. Reproduce: Run the service locally in Docker with `--memory=4g -Xmx2g`, load-test at 200 rps with varying masks (wrk2 or k6), and watch `docker stats` RSS climb while `jstat -gc` shows a flat heap.\n2. Diagnose: Enable `-XX:NativeMemoryTracking=summary` and `jcmd <pid> VM.native_memory summary.diff` to confirm that growth is outside the JVM's tracked areas; use `jemalloc` with `MALLOC_CONF=prof:true` or `pmap -x` to attribute it to native libs (`libonnxruntime.so`). Grep the code for `new OrtSession`/`createSession` and check each against try-with-resources. Correlate leak slope (38 MB x request rate) with the mask-miss ratio metric.\n3. Fix (immediate): Roll back to v2.30.4 (`kubectl rollout undo deployment/ranker-api`), temporarily raise the memory limit to 6 GiB, and add `preStop` plus `maxSurge: 10%` / `maxUnavailable: 0` so restarts stop dropping capacity. Pin HPA max to avoid restart multiplication.\n4. Fix (durable): Stop creating sessions per request: keep one shared, thread-safe `OrtSession` and apply the feature mask as an input tensor. Close every `OrtSession`, `SessionOptions` and `Result` via try-with-resources. Set `MALLOC_ARENA_MAX=2` (or link jemalloc), cap ONNX Runtime `intra_op_num_threads` to 2, and size the container limit as heap + native budget (for example `-Xmx2g` with a 3.5 GiB limit and `MaxDirectMemorySize`).\n5. Validate: Soak test for 3 hours at 1.5x peak rps in staging and confirm working-set slope is under 5 MB/h, zero OOMKills, and P99 stays below 120ms. Add a unit test that fails when session count grows between requests.\n6. Prevent: Alert on `container_memory_working_set_bytes` minus JVM committed memory (native gap) rising over 30 min; add an OOMKill-rate alert per deployment; canary releases with a memory-slope gate; code review checklist for native-backed resources (ONNX, TensorFlow Java, JNI); expose a `ort_sessions_open` gauge.",
+          "tags": [
+            "azure",
+            "aks",
+            "java",
+            "spring-boot",
+            "onnx-runtime",
+            "jni",
+            "native-memory",
+            "oomkilled",
+            "glibc-malloc",
+            "ml-serving",
+            "hotfix"
+          ],
+          "added": "2026-12-31"
         }
       ]
     },

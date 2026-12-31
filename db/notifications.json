@@ -2,7 +2,7 @@
   "metadata": {
     "category": "notifications",
     "display_name": "Trigger Notifications",
-    "last_updated": "2026-12-30"
+    "last_updated": "2026-12-31"
   },
   "entries": [
     {
@@ -2600,6 +2600,18 @@
       ],
       "items_added": [
         "HashiCorp Nomad 1.8 Raft Snapshot Disk Full on Servers — Go Batch Re-Embedding Fleet Floods Allocation Updates, Leader Loses Quorum and 3,400 Inference Allocs Stop Rescheduling for 27 Minutes (production-drills, Hotfix Drills — Infrastructure & Networking)"
+      ]
+    },
+    {
+      "timestamp": "2026-12-31T16:06:00Z",
+      "type": "drill",
+      "title": "Daily drill: Java 21 ONNX Runtime JNI Native Memory Leak — AKS OOMKilled With Healthy Heap",
+      "summary": "Added Hard ML Serving hotfix drill: Spring Boot ranker on AKS builds an unclosed OrtSession per request, leaking 38 MB native memory each; pods OOMKill every 52 min while heap is flat. Covers NMT diagnosis, rollback, shared session, MALLOC_ARENA_MAX and native-gap alerts.",
+      "tasks": [
+        "drill"
+      ],
+      "items_added": [
+        "Azure AKS Java 21 ONNX Runtime JNI Native Memory Leak — Spring Boot Ranking Service OOMKilled Every 52 Minutes With Healthy Heap (production-drills, Hotfix Drills — ML Serving)"
       ]
     }
   ]
