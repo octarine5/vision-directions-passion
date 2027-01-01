@@ -3,7 +3,7 @@
     "category": "production-drills",
     "display_name": "Production Drills",
     "layout": "drills",
-    "last_updated": "2026-12-31"
+    "last_updated": "2027-01-01"
   },
   "sections": [
     {
@@ -153,6 +153,26 @@
             "deploy"
           ],
           "added": "2026-12-21"
+        },
+        {
+          "drill": "Azure Application Gateway v2 + AKS — Python 3.12 FastAPI/uvicorn 0.30 keep-alive (5s) Closes Idle Backend Connections Before App Gateway Reuses Them, 0.6% of Personalization API Requests Fail With 502 'ApplicationGatewayBackendConnectionReset'",
+          "layer": "API (Azure Application Gateway v2 / AKS / Python 3.12 / FastAPI / uvicorn 0.30 / Azure Monitor)",
+          "difficulty": "Medium",
+          "scenario": "At 09:20 UTC after a routine base-image bump (python:3.12-slim, uvicorn 0.29 -> 0.30) of `profile-api` (AKS westeurope, 36 pods), Azure Monitor alerts 'AppGW 5xx ratio 0.6% > 0.1% for 15m'. Application Gateway access logs show `httpStatus_d=502, serverStatus_s=\"-\", error_info=ERRORINFO_BACKEND_CONNECTION_RESET, timeTaken_d=0.003`, while pod logs show no errors and p99 latency is a healthy 42ms. Failures are random, cluster on low-traffic periods (overnight 1.2% vs peak 0.05%) and hit POST/GET alike; client retries succeed. tcpdump on a pod shows the pod sending FIN at exactly 5.0s idle, and the next request from the gateway arriving ~0.4ms later on the same 5-tuple, answered with RST. Root cause: uvicorn's `--timeout-keep-alive` default of 5s is shorter than App Gateway's backend connection idle timeout (~60s+ pooled reuse), so the server closes idle connections the gateway still believes are open, a race that only bites when traffic is sparse enough for connections to sit idle. The previous image ran behind gunicorn with keepalive=75, so the bug was masked until the change to bare uvicorn. Impact: ~4,100 failed personalization calls/hour, feed falls back to non-personalized ranking for those users (CTR -7% on affected sessions).",
+          "exercise": "1. Confirm the pattern: KQL on AGWAccessLogs `| where httpStatus_d == 502 | summarize count() by bin(TimeGenerated,5m), error_info_s` and correlate with request rate; note inverse correlation with traffic and timeTaken_d in single-digit ms (failure on a reused connection, not a slow backend).\n2. Prove it at packet level: `kubectl debug` a pod with tcpdump `port 8000`; observe FIN at t=5.0s idle followed by a gateway request and RST.\n3. Mitigate immediately: redeploy with `uvicorn app.main:app --timeout-keep-alive 75` (or gunicorn -k uvicorn.workers.UvicornWorker --keep-alive 75); verify 502 ratio < 0.02% within 10 minutes. Alternative stopgap: roll back to the previous image.\n4. Root cause rule: the server idle timeout must exceed every upstream proxy's idle/pool timeout (App Gateway, nginx ingress, Envoy). Document the chain: client -> Front Door -> App Gateway (backend idle) -> pod. Set the app keep-alive to at least 2x the largest upstream value; for App Gateway use 75-120s.\n5. Add defense in depth: enable App Gateway health probe on the pod, configure gateway request retry is not available for POST, so make profile-api idempotent with an Idempotency-Key header and have the client retry once on 502.\n6. Validate: a load test at 1 req/s per connection with 6s idle gaps (k6) reproduces the issue on the old config (expect >1% 502) and shows 0 on the new config across 1M requests.\n7. Prevent: add a CI test that asserts the container's keep-alive setting from the config, alert on AppGW 502 with `serverStatus_s=-` and timeTaken < 10ms, and note in the runbook that low-traffic-only 5xx is the fingerprint of idle-timeout races.",
+          "tags": [
+            "azure",
+            "application-gateway",
+            "aks",
+            "python",
+            "fastapi",
+            "uvicorn",
+            "keepalive",
+            "502",
+            "idle-timeout",
+            "api"
+          ],
+          "added": "2027-01-01"
         }
       ]
     },

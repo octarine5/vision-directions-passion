@@ -11,7 +11,7 @@
       "TAM",
       "Tags"
     ],
-    "last_updated": "2026-12-25"
+    "last_updated": "2027-01-01"
   },
   "sections": [
     {
@@ -1760,6 +1760,29 @@
             "sovereign-ai"
           ],
           "added": "2026-12-25"
+        },
+        {
+          "problem": "Enterprise planning and data platforms consolidating under ERP vendors — SAP enters exclusive talks to acquire AI-native planning platform Pigment (Dec 2026, terms undisclosed, expected close H1 2027)",
+          "enterprise": "SAP + Pigment; related: SAP's Dremio and Prior Labs deals; competing: Oracle, Workday, Anaplan",
+          "market_fit": "ERP incumbents are buying AI-native planning and data layers to make enterprise data AI-ready. Signals demand for governed, low-latency data serving under agents. Based on secondary news reports; deal is not yet closed.",
+          "tam": "$20B",
+          "tags": [
+            "biz",
+            "consolidation"
+          ],
+          "added": "2027-01-01"
+        },
+        {
+          "problem": "Edge inference placement at metro 'perimeter' sites — low-latency inference hubs close to users",
+          "enterprise": "Perimeter Compute ($41M seed, Dec 9, 2026); competing: Cloudflare Workers AI, Fastly, Akamai Inference Cloud",
+          "market_fit": "Personalized and real-time AI workloads push inference toward metro edge locations. Single-source report; round details unverified.",
+          "tam": "$15B",
+          "tags": [
+            "infra",
+            "ml",
+            "edge"
+          ],
+          "added": "2027-01-01"
         }
       ]
     }

@@ -2,7 +2,7 @@
   "metadata": {
     "category": "notifications",
     "display_name": "Trigger Notifications",
-    "last_updated": "2026-12-31"
+    "last_updated": "2027-01-01"
   },
   "entries": [
     {
@@ -2612,6 +2612,21 @@
       ],
       "items_added": [
         "Azure AKS Java 21 ONNX Runtime JNI Native Memory Leak — Spring Boot Ranking Service OOMKilled Every 52 Minutes With Healthy Heap (production-drills, Hotfix Drills — ML Serving)"
+      ]
+    },
+    {
+      "timestamp": "2027-01-01T16:10:00Z",
+      "type": "market-scan",
+      "title": "Friday update: API drill + market signal scan",
+      "summary": "Added Medium API hotfix drill on Azure App Gateway/uvicorn keep-alive 502 races, plus two market signals (SAP-Pigment talks, Perimeter Compute seed). Search coverage was thin, so entries are flagged single-source.",
+      "tasks": [
+        "drill",
+        "market-scan"
+      ],
+      "items_added": [
+        "Azure Application Gateway + AKS Python FastAPI/uvicorn 5s Keep-Alive Race — Intermittent 502 BACKEND_CONNECTION_RESET (production-drills, Hotfix Drills — API & Request Path)",
+        "SAP + Pigment planning consolidation (business-problems)",
+        "Perimeter Compute edge inference seed (business-problems)"
       ]
     }
   ]
